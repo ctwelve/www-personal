@@ -68,6 +68,8 @@ export default buildConfig({
   plugins: [
     ...plugins,
     vercelBlobStorage({
+      enabled: true,
+      clientUploads: true,
       collections: {
         media: true,
       },
