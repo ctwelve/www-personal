@@ -48,6 +48,10 @@ test('a published blog entry is discoverable at its new public address', async (
     await page.getByRole('link', { name: 'The first real entry' }).click()
     await expect(page).toHaveURL('http://localhost:3000/blog/the-first-real-entry')
     await expect(page.getByText('Hello from the new blog.')).toBeVisible()
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      'http://localhost:3000/blog/the-first-real-entry',
+    )
     const legacy = await page.goto('http://localhost:3000/posts')
     expect(legacy?.status()).toBe(404)
   } finally {

@@ -11,17 +11,17 @@ import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import { Page, BlogEntry } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getDocumentURL } from '@/utilities/getDocumentURL'
 
 const generateTitle: GenerateTitle<BlogEntry | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
 }
 
-const generateURL: GenerateURL<BlogEntry | Page> = ({ doc }) => {
-  const url = getServerSideURL()
-
-  return doc?.slug ? `${url}/${doc.slug}` : url
-}
+const generateURL: GenerateURL<BlogEntry | Page> = ({ doc, collectionConfig, collectionSlug }) =>
+  getDocumentURL(
+    (collectionConfig?.slug || collectionSlug) === 'blog' ? 'blog' : 'pages',
+    doc?.slug,
+  )
 
 export const plugins: Plugin[] = [
   redirectsPlugin({

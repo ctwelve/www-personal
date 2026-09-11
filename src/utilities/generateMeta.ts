@@ -4,6 +4,7 @@ import type { Media, Page, BlogEntry, Config } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
+import { getDocumentURL } from './getDocumentURL'
 
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
@@ -21,8 +22,9 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 
 export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<BlogEntry> | null
+  collection?: 'blog' | 'pages'
 }): Promise<Metadata> => {
-  const { doc } = args
+  const { doc, collection = 'pages' } = args
 
   const ogImage = getImageURL(doc?.meta?.image)
 
@@ -42,7 +44,7 @@ export const generateMeta = async (args: {
           ]
         : undefined,
       title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      url: getDocumentURL(collection, doc?.slug),
     }),
     title,
   }

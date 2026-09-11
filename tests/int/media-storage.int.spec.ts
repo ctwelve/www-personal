@@ -46,6 +46,18 @@ describe('Public media storage', () => {
         'https://localtest.public.blob.vercel-storage.com/media/storage-test.jpg',
       )
       expect(store.size).toBeGreaterThan(1)
+      const previousURLs = [...store.keys()]
+      const replacement = await payload.update({
+        collection: 'media',
+        id: media.id,
+        data: {},
+        file: { data, name: 'storage-replaced.jpg', mimetype: 'image/jpeg', size: data.length },
+      })
+      expect(replacement.url).toBe(
+        'https://localtest.public.blob.vercel-storage.com/media/storage-replaced.jpg',
+      )
+      expect(previousURLs.every((url) => !store.has(url))).toBe(true)
+      expect(store.size).toBeGreaterThan(1)
       expect(
         [...store.keys()].every((url) =>
           url.startsWith('https://localtest.public.blob.vercel-storage.com/media/'),
