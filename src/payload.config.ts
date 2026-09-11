@@ -71,9 +71,7 @@ export default buildConfig({
       enabled: true,
       clientUploads: true,
       collections: {
-        media: {
-          prefix: 'media',
-        },
+        media: true,
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
