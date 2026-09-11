@@ -99,7 +99,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
 
-- #### Posts
+- #### Blog
 
   Posts are used to generate blog posts, news articles, or any other type of content that is published over time. All posts are layout builder enabled so you can generate unique layouts for each post using layout-building blocks, see [Layout Builder](#layout-builder) for more details. Posts are also draft-enabled so you can preview them before publishing them to your website, see [Draft Preview](#draft-preview) for more details.
 
@@ -132,7 +132,7 @@ See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for de
 Basic access control is setup to limit access to various content based based on publishing status.
 
 - `users`: Users can access the admin panel and create or edit content.
-- `posts`: Everyone can access published posts, but only users can create, update, or delete them.
+- `blog`: Everyone can access published posts, but only users can create, update, or delete them.
 - `pages`: Everyone can access published pages, but only users can create, update, or delete them.
 
 For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview#access-control) docs.
@@ -272,3 +272,16 @@ The seed script will also create a demo user for demonstration purposes only:
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+
+
+## Blog and media development
+
+The public blog lives at `/blog`; its CMS collection is `blog`. The new site has no legacy `/posts` routes. The blog-identity migration discards the old demo posts and their revisions; clear demo content before applying it to a populated environment. Public uploads and derivatives use the Blob `media/` prefix. CMS folders can add a further document prefix.
+
+Tests use an isolated localhost PostgreSQL database, never the deployment credentials. Start it with:
+
+```sh
+docker run --detach --name www-personal-test-db --publish 127.0.0.1:54329:5432 --env POSTGRES_USER=website_test --env POSTGRES_PASSWORD=local-test-only --env POSTGRES_DB=website_test postgres:17-alpine
+```
+
+Run `pnpm test` on the supported Node 24 runtime. `TEST_DATABASE_URL` can select another localhost database ending in `_test`. Run `pnpm exec playwright install chromium` once for browser tests. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects an already installed test browser. Tests reserve port 3000 and refuse to reuse another running server.

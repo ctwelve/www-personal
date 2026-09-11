@@ -10,7 +10,7 @@ import { resendAdapter } from '@payloadcms/email-resend'
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
-import { Posts } from './collections/Posts'
+import { Blog } from './collections/Blog'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -57,15 +57,17 @@ export default buildConfig({
       connectionString: process.env.POSTGRES_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [Pages, Blog, Media, Categories, Users],
   cors: [getServerSideURL()].filter(Boolean),
   plugins: [
     ...plugins,
     vercelBlobStorage({
       enabled: true,
+      alwaysInsertFields: true,
+      useCompositePrefixes: true,
       clientUploads: true,
       collections: {
-        media: true,
+        media: { prefix: 'media', disablePayloadAccessControl: true },
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
