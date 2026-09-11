@@ -22,3 +22,20 @@ These defaults are optimized for AI coding agents (and humans) working on apps t
   needed. Always curl https://ai-gateway.vercel.sh/v1/models first; never trust model IDs from memory
 - For durable agent loops or untrusted code: use Workflow (pause/resume/state) + Sandbox; use Vercel MCP for secure infra access
 <!-- VERCEL BEST PRACTICES END -->
+
+## Agent skills
+
+### Issue tracker
+
+Track issues and specs in GitHub Issues for ctwelve/www-personal.
+Read `docs/agents/issue-tracker.md` before tracker operations.
+
+### Triage labels
+
+Use the five default triage labels.
+Read `docs/agents/triage-labels.md` when triaging issues.
+
+### Domain docs
+
+Use a single-context layout.
+Read `docs/agents/domain.md` before exploring the codebase.
