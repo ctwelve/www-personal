@@ -14,6 +14,9 @@ importers:
       '@payloadcms/db-vercel-postgres':
         specifier: 3.84.1
         version: 3.84.1(@types/pg@8.11.6)(payload@3.84.1(bufferutil@4.1.0)(graphql@16.14.2)(typescript@5.7.3))
+      '@payloadcms/email-resend':
+        specifier: ^3.89.0
+        version: 3.89.0(payload@3.84.1(bufferutil@4.1.0)(graphql@16.14.2)(typescript@5.7.3))
       '@payloadcms/live-preview-react':
         specifier: 3.84.1
         version: 3.84.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -1645,6 +1648,12 @@ packages:
     resolution: {integrity: sha512-n/1fgH3fh6omGNecjhOJ32wrxio5ph2VhfQDwMvSEViTUPD9JXp0yJiOUEqzYK/cxoRQWfwBIbvgzpC/a6FsEw==}
     peerDependencies:
       payload: 3.84.1
+
+  '@payloadcms/email-resend@3.89.0':
+    resolution: {integrity: sha512-/5JNxgmAJ1EDV4X6coPKgVTXZGzwye7i/y4ug3milX30Oyz9WtRrHM1llJRImHJkLHsWorcZi7UYGasnaVTiCw==}
+    engines: {node: ^18.20.2 || >=20.9.0}
+    peerDependencies:
+      payload: 3.89.0
 
   '@payloadcms/graphql@3.84.1':
     resolution: {integrity: sha512-pVJdgihEEexpK+kANSozAMf3PQfd6p51/G3cK+rkPzSjghf7X+cQQ8NFOmAMDTpijM5YaowQYTuEje3KaLVXuQ==}
@@ -6660,6 +6669,10 @@ snapshots:
       - prisma
       - sql.js
       - sqlite3
+
+  '@payloadcms/email-resend@3.89.0(payload@3.84.1(bufferutil@4.1.0)(graphql@16.14.2)(typescript@5.7.3))':
+    dependencies:
+      payload: 3.84.1(bufferutil@4.1.0)(graphql@16.14.2)(typescript@5.7.3)
 
   '@payloadcms/graphql@3.84.1(graphql@16.14.2)(payload@3.84.1(bufferutil@4.1.0)(graphql@16.14.2)(typescript@5.7.3))(typescript@5.7.3)':
     dependencies:
