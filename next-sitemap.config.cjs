@@ -1,3 +1,5 @@
+// next-sitemap loads this configuration as CommonJS.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { normalizeSiteURL } = require('./src/utilities/normalizeSiteURL.mjs')
 const SITE_URL = normalizeSiteURL(
   process.env.NEXT_PUBLIC_SERVER_URL ||
