@@ -1,6 +1,6 @@
-# Payload Website Template
+# cTwelve.net
 
-This is the official [Payload Website Template](https://github.com/payloadcms/payload/blob/3.x/templates/website). Use it to power websites, blogs, or portfolios from small to enterprise. This repo includes a fully-working backend, enterprise-grade admin panel, and a beautifully designed, production-ready website.
+A personal website built with Next.js and Payload CMS, derived from the Payload website template.
 
 You can deploy to Vercel, using Neon and Vercel Blob Storage with one click:
 
@@ -33,7 +33,7 @@ Click the 'Deploy' button to spin up this template directly into Vercel hosting.
 
 Set up the following services and secrets and then once the app has been built and deployed you will be able to visit your site at the generated URL.
 
-From this point on you can access your admin panel at `/admin` of your app URL, create an admin user and then click the 'Seed the database' button in the dashboard to add content into your app.
+Open `/admin` to create an administrator and begin authoring. A blank homepage is provided until you publish a page with slug `home`.
 
 ### Services
 
@@ -213,7 +213,7 @@ Core features:
 
 ## Development
 
-To spin up this example locally, follow the [Quick Start](#quick-start). Then [Seed](#seed) the database with a few pages, posts, and projects.
+To spin up this example locally, follow the [Quick Start](#quick-start). Create your own pages, blog entries, and media in `/admin`.
 
 ### Working with Postgres
 
@@ -257,26 +257,25 @@ Alternatively, you can use [Docker](https://www.docker.com) to spin up this temp
 
 That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
 
-### Seed
+### Demo cleanup
 
-To seed the database with a few pages, posts, and projects you can click the 'seed database' link from the admin panel.
+The seed endpoint and sample fallback have been removed. After applying the Blog schema, use the two-stage cleanup command against the intended environment:
 
-The seed script will also create a demo user for demonstration purposes only:
+```sh
+NODE_ENV=production node --env-file=.env.local --import=tsx/esm scripts/clear-demo.mts --plan /tmp/demo-plan.json
+# Inspect the plan before applying it.
+NODE_ENV=production node --env-file=.env.local --import=tsx/esm scripts/clear-demo.mts --apply /tmp/demo-plan.json
+```
 
-- Demo Author
-  - Email: `demo-author@payloadcms.com`
-  - Password: `password`
-
-> NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
+Plans identify known sample records and their last modification times. Changed records are rejected; assets used by retained published or draft content are excluded. Normal Payload deletion removes revisions, search entries, originals, and generated media. User accounts, forms, submissions, and service configuration are preserved. Storage credentials for the intended store must be available when deleting media. Redeploy afterward to refresh public caches.
 
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
 
-
 ## Blog and media development
 
-The public blog lives at `/blog`; its CMS collection is `blog`. The new site has no legacy `/posts` routes. The blog-identity migration discards the old demo posts and their revisions; clear demo content before applying it to a populated environment. Public uploads and derivatives use the Blob `media/` prefix. CMS folders can add a further document prefix.
+The public blog lives at `/blog`; its CMS collection is `blog`. The new site has no legacy `/posts` routes. The blog-identity migration discards the old demo posts and their revisions; review the destructive schema change before applying it to a populated environment. Public uploads and derivatives use the Blob `media/` prefix. CMS folders can add a further document prefix.
 
 Tests use an isolated localhost PostgreSQL database, never the deployment credentials. Start it with:
 

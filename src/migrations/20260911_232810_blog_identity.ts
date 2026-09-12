@@ -107,13 +107,13 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   DROP TYPE "public"."enum_pages_blocks_archive_relation_to";
   CREATE TYPE "public"."enum_pages_blocks_archive_relation_to" AS ENUM('blog');
   ALTER TABLE "pages_blocks_archive" ALTER COLUMN "relation_to" SET DEFAULT 'blog'::"public"."enum_pages_blocks_archive_relation_to";
-  ALTER TABLE "pages_blocks_archive" ALTER COLUMN "relation_to" SET DATA TYPE "public"."enum_pages_blocks_archive_relation_to" USING "relation_to"::"public"."enum_pages_blocks_archive_relation_to";
+  ALTER TABLE "pages_blocks_archive" ALTER COLUMN "relation_to" SET DATA TYPE "public"."enum_pages_blocks_archive_relation_to" USING 'blog'::"public"."enum_pages_blocks_archive_relation_to";
   ALTER TABLE "_pages_v_blocks_archive" ALTER COLUMN "relation_to" SET DATA TYPE text;
   ALTER TABLE "_pages_v_blocks_archive" ALTER COLUMN "relation_to" SET DEFAULT 'blog'::text;
   DROP TYPE "public"."enum__pages_v_blocks_archive_relation_to";
   CREATE TYPE "public"."enum__pages_v_blocks_archive_relation_to" AS ENUM('blog');
   ALTER TABLE "_pages_v_blocks_archive" ALTER COLUMN "relation_to" SET DEFAULT 'blog'::"public"."enum__pages_v_blocks_archive_relation_to";
-  ALTER TABLE "_pages_v_blocks_archive" ALTER COLUMN "relation_to" SET DATA TYPE "public"."enum__pages_v_blocks_archive_relation_to" USING "relation_to"::"public"."enum__pages_v_blocks_archive_relation_to";
+  ALTER TABLE "_pages_v_blocks_archive" ALTER COLUMN "relation_to" SET DATA TYPE "public"."enum__pages_v_blocks_archive_relation_to" USING 'blog'::"public"."enum__pages_v_blocks_archive_relation_to";
   DROP INDEX "pages_rels_posts_id_idx";
   DROP INDEX "_pages_v_rels_posts_id_idx";
   DROP INDEX "redirects_rels_posts_id_idx";

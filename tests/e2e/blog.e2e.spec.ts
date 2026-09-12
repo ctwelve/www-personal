@@ -52,6 +52,9 @@ test('a published blog entry is discoverable at its new public address', async (
       'content',
       'http://localhost:3000/blog/the-first-real-entry',
     )
+    await expect(page).toHaveTitle('The first real entry | cTwelve.net')
+    const sitemap = await page.request.get('http://localhost:3000/blog-sitemap.xml')
+    expect(await sitemap.text()).toContain('<loc>http://localhost:3000/blog/the-first-real-entry</loc>')
     const legacy = await page.goto('http://localhost:3000/posts')
     expect(legacy?.status()).toBe(404)
   } finally {

@@ -1,7 +1,9 @@
-const SITE_URL =
+const { normalizeSiteURL } = require('./src/utilities/normalizeSiteURL.mjs')
+const SITE_URL = normalizeSiteURL(
   process.env.NEXT_PUBLIC_SERVER_URL ||
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-  'https://example.com'
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    'https://www.ctwelve.net',
+)
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {

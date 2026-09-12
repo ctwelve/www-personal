@@ -11,10 +11,11 @@ import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import { Page, BlogEntry } from '@/payload-types'
+import { siteName } from '@/utilities/site'
 import { getDocumentURL } from '@/utilities/getDocumentURL'
 
 const generateTitle: GenerateTitle<BlogEntry | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
+  return doc?.title ? `${doc.title} | ${siteName}` : siteName
 }
 
 const generateURL: GenerateURL<BlogEntry | Page> = ({ doc, collectionConfig, collectionSlug }) =>
