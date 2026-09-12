@@ -9,6 +9,7 @@ const network = vi.hoisted(() => ({
   address: '93.184.216.34',
   status: 200,
   redirect: '',
+  postRedirect: 0,
 }))
 vi.mock('node:dns/promises', () => ({
   lookup: async () => [{ address: network.address, family: 4 }],
@@ -20,6 +21,11 @@ vi.mock('undici', async (original) => {
     fetch: async (url: URL | string, options?: { body?: string }) => {
       if (options?.body) {
         network.posts.push(options.body)
+        if (network.postRedirect) {
+          const status = network.postRedirect
+          network.postRedirect = 0
+          return new Response(null, { status, headers: { location: '/receipt' } })
+        }
         return new Response('Accepted', { status: 202 })
       }
       network.requests.push(String(url))
@@ -93,6 +99,14 @@ it('verifies a source before moderation and refuses unsafe sources or missing ta
       context,
       data: { moderation: 'approved' },
     })
+    expect((await submit('https://writer.example/reference')).status).toBe(202)
+    expect((await payload.findByID({ collection: 'webmentions', id: mention.id })).moderation).toBe(
+      'approved',
+    )
+    await payload.jobs.run({ limit: 5 })
+    expect((await payload.findByID({ collection: 'webmentions', id: mention.id })).moderation).toBe(
+      'approved',
+    )
     network.html = '<html><title>Removed reference</title><body>No link anymore.</body></html>'
     expect((await submit('https://writer.example/reference')).status).toBe(202)
     await payload.jobs.run({ limit: 5 })
@@ -109,6 +123,19 @@ it('verifies a source before moderation and refuses unsafe sources or missing ta
       context,
     })
     await payload.delete({ collection: 'blog', id: entry.id, context })
+  }
+})
+
+it('follows an endpoint receipt with GET after 303 and preserves POST after 307', async () => {
+  const { fetchPublicURL } = await import('@/webmentions/network')
+  for (const status of [303, 307]) {
+    network.posts = []
+    network.requests = []
+    network.postRedirect = status
+    network.html = 'Receipt'
+    await fetchPublicURL('https://recipient.example/mentions', { body: 'source=a&target=b' })
+    expect(network.posts).toHaveLength(status === 303 ? 1 : 2)
+    expect(network.requests).toEqual(status === 303 ? ['https://recipient.example/receipt'] : [])
   }
 })
 

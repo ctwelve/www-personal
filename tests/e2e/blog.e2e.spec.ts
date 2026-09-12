@@ -5,6 +5,23 @@ import config from '../../src/payload.config'
 
 test('a published blog entry is discoverable at its new public address', async ({ page }) => {
   const payload = await getPayload({ config, key: 'blog.e2e.spec' })
+  const removeFixtureRedirects = () =>
+    payload.delete({
+      collection: 'redirects',
+      context: { disableRevalidate: true },
+      where: {
+        from: {
+          in: [
+            '/blog/the-first-real-entry',
+            '/blog/caf%C3%A9-first',
+            '/blog/café-first',
+            '/blog/caf%C3%A9-final',
+            '/blog/café-final',
+          ],
+        },
+      },
+    })
+  await removeFixtureRedirects()
   const entry = await payload.create({
     collection: 'blog',
     context: { disableRevalidate: true },
@@ -117,7 +134,6 @@ test('a published blog entry is discoverable at its new public address', async (
     const moved = await page.request.get('http://localhost:3000/blog/caf%C3%A9-first', {
       maxRedirects: 0,
     })
-    console.log('Redirect inspection', (await payload.find({ collection: 'redirects', depth: 0, limit: 100 })).docs.map(({ from, to }) => ({ from, to })))
     expect(moved.status()).toBe(308)
     expect(moved.headers().location).toBe('http://localhost:3000/blog/caf%C3%A9-final')
     await page.goto('http://localhost:3000/blog/caf%C3%A9-first')
@@ -125,6 +141,7 @@ test('a published blog entry is discoverable at its new public address', async (
     const legacy = await page.goto('http://localhost:3000/posts')
     expect(legacy?.status()).toBe(404)
   } finally {
+    await removeFixtureRedirects()
     await payload.delete({ collection: 'blog', id: entry.id, context: { disableRevalidate: true } })
     await payload.destroy()
   }

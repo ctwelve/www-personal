@@ -23,6 +23,7 @@ export const publicURL = (value: string): URL => {
 
 export async function fetchPublicURL(value: string, options: { body?: string } = {}) {
   let url = publicURL(value)
+  let body = options.body
   const deadline = Date.now() + 8000
   for (let redirects = 0; redirects <= 3; redirects++) {
     const host = url.hostname.replace(/^\[|\]$/g, '')
@@ -54,11 +55,11 @@ export async function fetchPublicURL(value: string, options: { body?: string } =
         dispatcher: agent,
         redirect: 'manual',
         signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
-        method: options.body === undefined ? 'GET' : 'POST',
-        body: options.body,
+        method: body === undefined ? 'GET' : 'POST',
+        body,
         headers: {
           'User-Agent': 'cTwelve.net Webmention/1.0',
-          ...(options.body === undefined
+          ...(body === undefined
             ? { Accept: 'text/html, application/xhtml+xml' }
             : { 'Content-Type': 'application/x-www-form-urlencoded' }),
         },
@@ -69,6 +70,7 @@ export async function fetchPublicURL(value: string, options: { body?: string } =
         if (!location || redirects === 3)
           throw new Error('Too many redirects or a missing redirect destination.')
         url = publicURL(new URL(location, url).href)
+        if ([301, 302, 303].includes(response.status)) body = undefined
         continue
       }
       const chunks: Uint8Array[] = []

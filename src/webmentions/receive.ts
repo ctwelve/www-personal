@@ -79,7 +79,9 @@ export async function receiveWebmention(
       ? await payload.update({
           collection: 'webmentions',
           id: existing.id,
-          data: { verification: 'pending', moderation: 'pending', error: '' },
+          // Keep the last verified result and moderation decision until the worker
+          // has evidence that the source changed or no longer links to the entry.
+          data: { error: '' },
           req,
         })
       : await payload.create({

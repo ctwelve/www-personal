@@ -5,6 +5,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
 import RichText from '@/components/RichText'
 
@@ -44,11 +45,18 @@ type Args = {
   }>
 }
 
+function decodeSlug(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    notFound()
+  }
+}
+
 export default async function BlogEntry({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = slug
+  const decodedSlug = decodeSlug(slug)
   const url = '/blog/' + encodeURIComponent(decodedSlug)
   const post = await queryBlogEntryBySlug({ slug: decodedSlug })
 
@@ -94,8 +102,7 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
-  const decodedSlug = slug
+  const decodedSlug = decodeSlug(slug)
   const post = await queryBlogEntryBySlug({ slug: decodedSlug })
 
   const metadata = await generateMeta({ doc: post, collection: 'blog' })

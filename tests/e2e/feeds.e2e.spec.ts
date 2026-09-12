@@ -41,6 +41,7 @@ test('RSS, Atom and JSON share the full published stream and stable entry IDs', 
       expect(response.status()).toBe(200)
       const xml = await response.text()
       expect(xml).toContain(item.id)
+      expect(xml).toContain(item.date_modified)
       expect(xml).toContain('The whole story, not an excerpt.')
       expect(xml).not.toContain('Secret draft')
       const errors = await page.evaluate(
