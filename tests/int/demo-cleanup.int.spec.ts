@@ -11,6 +11,43 @@ let payload: Payload
 beforeAll(async () => {
   payload = await getPayload({ config })
 }, 60000)
+
+it('removes media records after an operator-confirmed storage purge without a Blob token', async () => {
+  const now = new Date().toISOString()
+  const media = await payload.db.create({
+    collection: 'media',
+    data: { filename: 'image-post1.webp', mimeType: 'image/webp', createdAt: now, updatedAt: now },
+  })
+  const folder = mkdtempSync(join(tmpdir(), 'website-purged-cleanup-'))
+  const manifest = join(folder, 'plan.json')
+  const run = (mode: string, confirmed: boolean) =>
+    execFileSync(
+      process.execPath,
+      [
+        '--import=tsx/esm',
+        'scripts/clear-demo.mts',
+        mode,
+        manifest,
+        ...(confirmed ? ['--storage-already-purged'] : []),
+      ],
+      { env: { ...process.env, BLOB_READ_WRITE_TOKEN: '' }, stdio: 'pipe' },
+    )
+  try {
+    expect(() => run('--plan', false)).toThrow()
+    run('--plan', true)
+    expect(() => run('--apply', false)).toThrow()
+    expect((await payload.findByID({ collection: 'media', id: media.id })).filename).toBe(
+      'image-post1.webp',
+    )
+    run('--apply', true)
+    await expect(payload.findByID({ collection: 'media', id: media.id })).rejects.toMatchObject({
+      status: 404,
+    })
+  } finally {
+    await payload.delete({ collection: 'media', where: { id: { equals: media.id } } })
+    rmSync(folder, { recursive: true, force: true })
+  }
+}, 60000)
 afterAll(async () => {
   await payload?.destroy()
 })

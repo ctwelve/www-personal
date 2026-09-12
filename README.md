@@ -269,6 +269,8 @@ NODE_ENV=production node --env-file=.env.local --import=tsx/esm scripts/clear-de
 
 Plans identify known sample records and their last modification times. Changed records are rejected; assets used by retained published or draft content are excluded. Normal Payload deletion removes revisions, search entries, originals, and generated media. User accounts, forms, submissions, and service configuration are preserved. Storage credentials for the intended store must be available when deleting media. Redeploy afterward to refresh public caches.
 
+If the operator has already purged the demo objects directly in Blob storage, pass `--storage-already-purged` to both planning and application. This explicit mode records that confirmation in the plan and removes only database records; it makes no Blob API calls and needs no Blob token.
+
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).

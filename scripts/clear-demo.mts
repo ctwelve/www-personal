@@ -22,11 +22,16 @@ type Entry = {
   label: string
   blobs?: BlobObject[]
 }
-type Plan = { database: string; entries: Entry[] }
+type Plan = { database: string; entries: Entry[]; storageAlreadyPurged?: boolean }
 
-const [mode, filename] = process.argv.slice(2)
-if (!['--plan', '--apply'].includes(mode) || !filename) {
-  throw new Error('Usage: clear-demo.mts --plan plan.json | --apply plan.json')
+const [mode, filename, ...options] = process.argv.slice(2)
+const storageAlreadyPurged = options.includes('--storage-already-purged')
+if (
+  !['--plan', '--apply'].includes(mode) ||
+  !filename ||
+  options.some((option) => option !== '--storage-already-purged')
+) {
+  throw new Error('Usage: clear-demo.mts (--plan | --apply) plan.json [--storage-already-purged]')
 }
 const connection = new URL(process.env.POSTGRES_URL || '')
 if (
@@ -81,6 +86,9 @@ function references(value: unknown, entry: Entry): boolean {
 }
 
 async function mediaObjects(id: number): Promise<BlobObject[]> {
+  // Explicit operator attestation: storage was purged separately. This mode
+  // deletes database records only and makes no Blob API calls.
+  if (storageAlreadyPurged) return []
   if (!blobToken) throw new Error('Blob credentials are required to plan stored media deletion.')
   const doc = await payload.findByID({ collection: 'media', id, depth: 0 })
   if (!doc.filename) return []
@@ -145,7 +153,10 @@ try {
           collection,
           id: doc.id,
           updatedAt: doc.updatedAt,
-          label: ('title' in doc ? doc.title : doc.filename) || String(doc.id),
+          label:
+            ('title' in doc ? doc.title : undefined) ||
+            ('filename' in doc ? doc.filename : undefined) ||
+            String(doc.id),
         })
       }
     }
@@ -156,7 +167,11 @@ try {
     }
     await writeFile(
       filename,
-      JSON.stringify({ database, entries: removable } satisfies Plan, null, 2) + '\n',
+      JSON.stringify(
+        { database, entries: removable, storageAlreadyPurged } satisfies Plan,
+        null,
+        2,
+      ) + '\n',
       { flag: 'wx' },
     )
     console.log(
@@ -166,7 +181,15 @@ try {
     const plan: Plan = JSON.parse(await readFile(filename, 'utf8'))
     if (plan.database !== database || !Array.isArray(plan.entries))
       throw new Error('The plan does not match this database.')
-    if (plan.entries.some((entry) => entry.collection === 'media') && !blobToken) {
+    if (Boolean(plan.storageAlreadyPurged) !== storageAlreadyPurged)
+      throw new Error('The storage cleanup mode must match the reviewed plan.')
+    if (storageAlreadyPurged && plan.entries.some((entry) => entry.blobs?.length))
+      throw new Error('A database-only plan must not contain Blob deletions.')
+    if (
+      plan.entries.some((entry) => entry.collection === 'media') &&
+      !blobToken &&
+      !storageAlreadyPurged
+    ) {
       throw new Error('Blob credentials are required to delete stored demo media.')
     }
     for (const entry of plan.entries) {
