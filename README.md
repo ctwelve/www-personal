@@ -284,3 +284,11 @@ docker run --detach --name www-personal-test-db --publish 127.0.0.1:54329:5432 -
 ```
 
 Run `pnpm test` on the supported Node 24 runtime. `TEST_DATABASE_URL` can select another localhost database ending in `_test`. Run `pnpm exec playwright install chromium` once for browser tests. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects an already installed test browser. Tests reserve port 3000 and refuse to reuse another running server.
+
+### Publishing media and attribution
+
+Upload JPEG, PNG, WebP, AVIF, GIF, MP4, or WebM files up to 100 MiB. MP4 with H.264/AAC and WebM with VP8/VP9 are the intended browser formats; files are not transcoded. Images retain their original and generate CMS thumbnails, square crops, and a 1200×630 sharing crop. Next.js produces responsive display sizes at quality 75. Media blocks support decorative image use and captions. Video blocks provide controls, metadata-only preload, optional posters and labeled WebVTT caption URLs; autoplay is an explicit, muted opt-in. Cross-origin caption servers must permit CORS.
+
+Each user has an optional Twitter/X handle. Set the owner's identified account to `@TheCTwelve` in Users; other accounts retain their own values. Public attribution exposes only the user ID, display name, and handle. Twitter's single creator field uses the first assigned author, omitting it when that author has no handle. Article structured data includes all named authors. Updating a profile invalidates the blog and feed cache.
+
+Sharing images use the selected SEO media (a video's poster when selected), otherwise a blog hero image. Missing images produce no invented preview. Article canonical URLs, Open Graph data, and structured data use the configured public origin. Preview pages are marked noindex.

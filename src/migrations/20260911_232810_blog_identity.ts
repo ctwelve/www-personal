@@ -2,6 +2,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-vercel-postg
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
+   DELETE FROM "search" WHERE "id" IN (SELECT "parent_id" FROM "search_rels" WHERE "posts_id" IS NOT NULL);
    CREATE TYPE "public"."enum_blog_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__blog_v_version_status" AS ENUM('draft', 'published');
   CREATE TABLE "blog_populated_authors" (

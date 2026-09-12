@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import sharp from 'sharp'
+import { readFileSync } from 'node:fs'
+const video = readFileSync('tests/fixtures/blue-video.webm')
 import { getPayload, type Payload } from 'payload'
 
 const store = vi.hoisted(() => {
@@ -28,6 +30,28 @@ describe('Public media storage', () => {
   }, 60000)
   afterAll(async () => {
     await payload?.destroy()
+  })
+
+  it('rejects unsupported files and uploads over the documented limit', async () => {
+    await expect(
+      payload.create({
+        collection: 'media',
+        data: {},
+        file: {
+          data: Buffer.from('bad'),
+          name: 'bad.exe',
+          mimetype: 'application/octet-stream',
+          size: 3,
+        },
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.create({
+        collection: 'media',
+        data: {},
+        file: { data: video, name: 'huge.webm', mimetype: 'video/webm', size: 101 * 1024 * 1024 },
+      }),
+    ).rejects.toThrow(/100 MiB/)
   })
 
   it('stores an image and its variants beneath media/ and removes them on deletion', async () => {
@@ -74,24 +98,24 @@ describe('Public media storage', () => {
       collection: 'payload-folders',
       data: { name: 'Trips', folderType: ['media'] },
     })
-    const data = Buffer.from('test video bytes')
+    const data = video
     const media = await payload.create({
       collection: 'media',
       data: { alt: 'A short trip', folder: folder.id, prefix: 'trips' },
-      file: { data, name: 'trip.mp4', mimetype: 'video/mp4', size: data.length },
+      file: { data, name: 'trip.webm', mimetype: 'video/webm', size: data.length },
     })
     try {
       expect(media.url).toBe(
-        'https://localtest.public.blob.vercel-storage.com/media/trips/trip.mp4',
+        'https://localtest.public.blob.vercel-storage.com/media/trips/trip.webm',
       )
       const updated = await payload.update({
         collection: 'media',
         id: media.id,
         data: {},
-        file: { data, name: 'trip-edited.mp4', mimetype: 'video/mp4', size: data.length },
+        file: { data, name: 'trip-edited.webm', mimetype: 'video/webm', size: data.length },
       })
       expect(updated.url).toBe(
-        'https://localtest.public.blob.vercel-storage.com/media/trips/trip-edited.mp4',
+        'https://localtest.public.blob.vercel-storage.com/media/trips/trip-edited.webm',
       )
       expect(store.has(media.url!)).toBe(false)
       expect(store.has(updated.url!)).toBe(true)

@@ -10,6 +10,9 @@ export const revalidateBlogEntry: CollectionAfterChangeHook<BlogEntry> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
+    revalidatePath('/blog', 'layout')
+    revalidateTag('blog-content', 'max')
+    revalidateTag('redirects', 'max')
     if (doc._status === 'published') {
       const path = `/blog/${doc.slug}`
 
@@ -20,7 +23,7 @@ export const revalidateBlogEntry: CollectionAfterChangeHook<BlogEntry> = ({
     }
 
     // If the post was previously published, we need to revalidate the old path
-    if (previousDoc._status === 'published' && doc._status !== 'published') {
+    if (previousDoc._status === 'published' && (doc._status !== 'published' || previousDoc.slug !== doc.slug)) {
       const oldPath = `/blog/${previousDoc.slug}`
 
       payload.logger.info(`Revalidating old post at path: ${oldPath}`)
@@ -37,6 +40,9 @@ export const revalidateDelete: CollectionAfterDeleteHook<BlogEntry> = ({
   req: { context },
 }) => {
   if (!context.disableRevalidate) {
+    revalidatePath('/blog', 'layout')
+    revalidateTag('blog-content', 'max')
+    revalidateTag('redirects', 'max')
     const path = `/blog/${doc?.slug}`
 
     revalidatePath(path)

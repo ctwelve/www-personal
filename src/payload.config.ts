@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { mediaUploadPolicy } from './media/uploadPolicy'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
@@ -71,6 +72,7 @@ export default buildConfig({
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
+    mediaUploadPolicy,
   ],
   globals: [Header, Footer],
   secret: process.env.PAYLOAD_SECRET,

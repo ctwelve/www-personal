@@ -257,6 +257,7 @@ export interface BlogEntry {
   authors?: (number | User)[] | null;
   populatedAuthors?:
     | {
+        twitterHandle?: string | null;
         id?: string | null;
         name?: string | null;
       }[]
@@ -271,11 +272,27 @@ export interface BlogEntry {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Images: JPEG, PNG, WebP, AVIF, GIF. Video: MP4 (H.264/AAC recommended), WebM. Maximum 100 MiB. Video is served as uploaded; no transcoding.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  title?: string | null;
+  description?: string | null;
+  poster?: (number | null) | Media;
+  /**
+   * WebVTT (.vtt) URLs. Cross-origin tracks require CORS on their server.
+   */
+  captionTracks?:
+    | {
+        label: string;
+        language: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   alt?: string | null;
   caption?: {
     root: {
@@ -315,38 +332,6 @@ export interface Media {
       filename?: string | null;
     };
     square?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    small?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    medium?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xlarge?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -420,6 +405,10 @@ export interface Category {
  */
 export interface User {
   id: number;
+  /**
+   * Optional public attribution, for example @TheCTwelve.
+   */
+  twitterHandle?: string | null;
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -543,6 +532,10 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
+  decorative?: boolean | null;
+  autoplay?: boolean | null;
+  loop?: boolean | null;
+  muted?: boolean | null;
   media: number | Media;
   id?: string | null;
   blockName?: string | null;
@@ -1151,6 +1144,10 @@ export interface ContentBlockSelect<T extends boolean = true> {
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  decorative?: T;
+  autoplay?: T;
+  loop?: T;
+  muted?: T;
   media?: T;
   id?: T;
   blockName?: T;
@@ -1202,6 +1199,7 @@ export interface BlogSelect<T extends boolean = true> {
   populatedAuthors?:
     | T
     | {
+        twitterHandle?: T;
         id?: T;
         name?: T;
       };
@@ -1216,6 +1214,17 @@ export interface BlogSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  poster?: T;
+  captionTracks?:
+    | T
+    | {
+        label?: T;
+        language?: T;
+        url?: T;
+        id?: T;
+      };
   alt?: T;
   caption?: T;
   prefix?: T;
@@ -1245,46 +1254,6 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         square?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        small?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        medium?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        large?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        xlarge?:
           | T
           | {
               url?: T;
@@ -1331,6 +1300,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  twitterHandle?: T;
   name?: T;
   updatedAt?: T;
   createdAt?: T;

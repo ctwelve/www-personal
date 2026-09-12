@@ -15,6 +15,7 @@ import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { preservePermalinks } from './hooks/preservePermalinks'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidateBlogEntry } from './hooks/revalidateBlogEntry'
 
@@ -206,6 +207,7 @@ export const Blog: CollectionConfig<'blog'> = {
         readOnly: true,
       },
       fields: [
+        { name: 'twitterHandle', type: 'text' },
         {
           name: 'id',
           type: 'text',
@@ -219,6 +221,7 @@ export const Blog: CollectionConfig<'blog'> = {
     slugField(),
   ],
   hooks: {
+    beforeChange: [preservePermalinks],
     afterChange: [revalidateBlogEntry],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],

@@ -1,9 +1,27 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { getPayload, type Where } from 'payload'
-import config from '../src/payload.config'
+import { list, del } from '@vercel/blob'
+
+// This one-off cleanup deletes the exact objects captured in the plan. Do not let
+// the current adapter reconstruct paths for uploads created before media/.
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+process.env.BLOB_READ_WRITE_TOKEN = ''
+const { default: configPromise } = await import('../src/payload.config')
+const config = await configPromise
+process.env.BLOB_READ_WRITE_TOKEN = blobToken
+const mediaConfig = config.collections.find(({ slug }) => slug === 'media')
+if (mediaConfig && typeof mediaConfig.upload === 'object')
+  mediaConfig.upload.disableLocalStorage = true
 
 type DemoCollection = 'pages' | 'blog' | 'media' | 'categories'
-type Entry = { collection: DemoCollection; id: number; updatedAt: string; label: string }
+type BlobObject = { url: string; uploadedAt: string }
+type Entry = {
+  collection: DemoCollection
+  id: number
+  updatedAt: string
+  label: string
+  blobs?: BlobObject[]
+}
 type Plan = { database: string; entries: Entry[] }
 
 const [mode, filename] = process.argv.slice(2)
@@ -11,7 +29,10 @@ if (!['--plan', '--apply'].includes(mode) || !filename) {
   throw new Error('Usage: clear-demo.mts --plan plan.json | --apply plan.json')
 }
 const connection = new URL(process.env.POSTGRES_URL || '')
-if (!['localhost', '127.0.0.1'].includes(connection.hostname) && process.env.NODE_ENV !== 'production') {
+if (
+  !['localhost', '127.0.0.1'].includes(connection.hostname) &&
+  process.env.NODE_ENV !== 'production'
+) {
   throw new Error('Use NODE_ENV=production to prevent schema push against a remote database.')
 }
 const database = `${connection.hostname}:${connection.port}${connection.pathname}`
@@ -59,6 +80,36 @@ function references(value: unknown, entry: Entry): boolean {
   return Object.values(object).some((child) => references(child, entry))
 }
 
+async function mediaObjects(id: number): Promise<BlobObject[]> {
+  if (!blobToken) throw new Error('Blob credentials are required to plan stored media deletion.')
+  const doc = await payload.findByID({ collection: 'media', id, depth: 0 })
+  if (!doc.filename) return []
+  const dot = doc.filename.lastIndexOf('.')
+  const stem = doc.filename.slice(0, dot)
+  const extension = doc.filename.slice(dot)
+  const objects: BlobObject[] = []
+  // Old derivative columns can disappear in a schema migration. Enumerate only
+  // this exact demo filename and its generated width-by-height variants.
+  for (const folder of ['', ['media', doc.prefix].filter(Boolean).join('/') + '/']) {
+    const result = await list({ token: blobToken, prefix: `${folder}${stem}`, limit: 1000 })
+    if (result.hasMore)
+      throw new Error('Unexpectedly many matching demo objects; inspect storage first.')
+    for (const blob of result.blobs) {
+      const name = blob.pathname.slice(folder.length)
+      const suffix = name.slice(stem.length, -extension.length)
+      if (
+        name.startsWith(stem) &&
+        name.endsWith(extension) &&
+        (suffix === '' || /^-\d+x\d+$/.test(suffix))
+      ) {
+        objects.push({ url: blob.url, uploadedAt: blob.uploadedAt.toISOString() })
+      }
+    }
+  }
+
+  return objects.sort((a, b) => a.url.localeCompare(b.url))
+}
+
 async function referencedByRetainedContent(entries: Entry[]): Promise<Entry[]> {
   const retained: unknown[] = []
   for (const collection of ['pages', 'blog'] as const) {
@@ -94,12 +145,15 @@ try {
           collection,
           id: doc.id,
           updatedAt: doc.updatedAt,
-          label: 'title' in doc ? doc.title : doc.filename || String(doc.id),
+          label: ('title' in doc ? doc.title : doc.filename) || String(doc.id),
         })
       }
     }
     const retainedAssets = await referencedByRetainedContent(entries)
     const removable = entries.filter((entry) => !retainedAssets.includes(entry))
+    for (const entry of removable) {
+      if (entry.collection === 'media') entry.blobs = await mediaObjects(entry.id)
+    }
     await writeFile(
       filename,
       JSON.stringify({ database, entries: removable } satisfies Plan, null, 2) + '\n',
@@ -112,7 +166,7 @@ try {
     const plan: Plan = JSON.parse(await readFile(filename, 'utf8'))
     if (plan.database !== database || !Array.isArray(plan.entries))
       throw new Error('The plan does not match this database.')
-    if (plan.entries.some((entry) => entry.collection === 'media') && !process.env.BLOB_READ_WRITE_TOKEN) {
+    if (plan.entries.some((entry) => entry.collection === 'media') && !blobToken) {
       throw new Error('Blob credentials are required to delete stored demo media.')
     }
     for (const entry of plan.entries) {
@@ -124,6 +178,12 @@ try {
         depth: 0,
         draft: true,
       })
+      if (
+        entry.collection === 'media' &&
+        JSON.stringify(await mediaObjects(entry.id)) !== JSON.stringify(entry.blobs)
+      ) {
+        throw new Error('Stored media changed or the Blob store differs; generate a fresh plan.')
+      }
       const doc = result.docs[0]
       if (!doc || doc.updatedAt !== entry.updatedAt)
         throw new Error(
@@ -165,6 +225,11 @@ try {
     // search records, and media derivatives through the configured collection hooks.
     for (const collection of ['pages', 'blog', 'categories', 'media'] as const) {
       for (const entry of plan.entries.filter((entry) => entry.collection === collection)) {
+        if (entry.blobs?.length)
+          await del(
+            entry.blobs.map(({ url }) => url),
+            { token: blobToken },
+          )
         await payload.delete({ collection, id: entry.id, context })
         console.log(`Deleted ${collection}/${entry.id}: ${entry.label}`)
       }

@@ -28,7 +28,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
     >
       <div className="py-8 flex justify-between">
         <Link href="/">
-          <Logo loading="eager" priority="high" />
+          <Logo />
         </Link>
         <HeaderNav data={data} />
       </div>

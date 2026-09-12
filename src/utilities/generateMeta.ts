@@ -1,56 +1,51 @@
 import type { Metadata } from 'next'
-
-import type { Media, Page, BlogEntry, Config } from '../payload-types'
-
+import type { Page, BlogEntry } from '../payload-types'
 import { mergeOpenGraph } from './mergeOpenGraph'
-import { getServerSideURL } from './getURL'
 import { getDocumentURL } from './getDocumentURL'
-import { siteName, siteDescription } from './site'
+import { siteDescription } from './site'
+import { documentTitle, sharingImage } from './publishingMetadata'
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
-  const serverUrl = getServerSideURL()
-
-  let url: string | undefined
-
-  if (image && typeof image === 'object' && 'url' in image) {
-    const ogUrl = image.sizes?.og?.url
-
-    const source = ogUrl || image.url
-    if (source) url = new URL(source, serverUrl).href
-  }
-
-  return url
-}
-
-export const generateMeta = async (args: {
+export const generateMeta = async ({
+  doc,
+  collection = 'pages',
+}: {
   doc: Partial<Page> | Partial<BlogEntry> | null
   collection?: 'blog' | 'pages'
 }): Promise<Metadata> => {
-  const { doc, collection = 'pages' } = args
-
-  const ogImage = getImageURL(doc?.meta?.image)
-
-  const title =
-    doc?.meta?.title && doc.meta.title !== 'Payload Website Template'
-      ? doc.meta.title
-      : doc?.title
-        ? `${doc.title} | ${siteName}`
-        : siteName
-
+  const image = sharingImage(doc)
+  const title = documentTitle(doc)
+  const description = doc?.meta?.description || siteDescription
+  const url = getDocumentURL(collection, doc?.slug)
+  const authors = doc && 'populatedAuthors' in doc ? doc.populatedAuthors || [] : []
+  // Twitter cards support one creator. Use the first assigned author's handle;
+  // do not silently attribute their work to a later coauthor or the site owner.
+  const creator = authors[0]?.twitterHandle || undefined
   return {
-    description: doc?.meta?.description || siteDescription,
-    openGraph: mergeOpenGraph({
-      description: doc?.meta?.description || siteDescription,
-      images: ogImage
-        ? [
-            {
-              url: ogImage,
-            },
-          ]
-        : undefined,
-      title,
-      url: getDocumentURL(collection, doc?.slug),
-    }),
     title,
+    description,
+    alternates: { canonical: url },
+    openGraph: mergeOpenGraph({
+      title,
+      description,
+      url,
+      images: image ? [image] : [],
+      ...(collection === 'blog'
+        ? {
+            type: 'article' as const,
+            publishedTime: doc?.publishedAt || undefined,
+            modifiedTime: doc?.updatedAt || undefined,
+            authors: authors.flatMap((author) =>
+              author.twitterHandle ? [`https://x.com/${author.twitterHandle.slice(1)}`] : [],
+            ),
+          }
+        : { type: 'website' as const }),
+    }),
+    twitter: {
+      card: image ? 'summary_large_image' : 'summary',
+      creator,
+      title,
+      description,
+      images: image ? [{ url: image.url, alt: image.alt }] : [],
+    },
   }
 }

@@ -11,6 +11,8 @@ import RichText from '@/components/RichText'
 import type { BlogEntry } from '@/payload-types'
 
 import { BlogHero } from '@/heros/BlogHero'
+import { articleSchema, serializeSchema } from '@/utilities/publishingMetadata'
+import { getDocumentURL } from '@/utilities/getDocumentURL'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -53,6 +55,12 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 
   return (
     <article className="pt-16 pb-16">
+      {!draft && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeSchema(articleSchema(post)) }}
+        />
+      )}
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -83,7 +91,22 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryBlogEntryBySlug({ slug: decodedSlug })
 
-  return generateMeta({ doc: post, collection: 'blog' })
+  const metadata = await generateMeta({ doc: post, collection: 'blog' })
+  if ((await draftMode()).isEnabled) {
+    const payload = await getPayload({ config: configPromise })
+    const published = post
+      ? await payload.findByID({
+          collection: 'blog',
+          id: post.id,
+          draft: false,
+          overrideAccess: false,
+          disableErrors: true,
+        })
+      : null
+    metadata.robots = { index: false, follow: false }
+    metadata.alternates = { canonical: published ? getDocumentURL('blog', published.slug) : null }
+  }
+  return metadata
 }
 
 const queryBlogEntryBySlug = cache(async ({ slug }: { slug: string }) => {

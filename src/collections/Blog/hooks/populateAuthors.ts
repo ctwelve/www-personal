@@ -1,37 +1,29 @@
 import type { CollectionAfterReadHook } from 'payload'
-import { User } from '@/payload-types'
 
-// The `user` collection has access control locked so that users are not publicly accessible
-// This means that we need to populate the authors manually here to protect user privacy
-// GraphQL will not return mutated user data that differs from the underlying schema
-// So we use an alternative `populatedAuthors` field to populate the user data, hidden from the admin UI
-export const populateAuthors: CollectionAfterReadHook = async ({ doc, req: { payload } }) => {
-  if (doc?.authors && doc?.authors?.length > 0) {
-    const authorDocs: User[] = []
-
-    for (const author of doc.authors) {
-      try {
-        const authorDoc = await payload.findByID({
-          id: typeof author === 'object' ? author?.id : author,
-          collection: 'users',
-          depth: 0,
-        })
-
-        if (authorDoc) {
-          authorDocs.push(authorDoc)
-        }
-
-        if (authorDocs.length > 0) {
-          doc.populatedAuthors = authorDocs.map((authorDoc) => ({
-            id: authorDoc.id,
-            name: authorDoc.name,
-          }))
-        }
-      } catch {
-        // swallow error
-      }
-    }
+// Deliberately project only public fields. Never serialize user account objects.
+export const populateAuthors: CollectionAfterReadHook = async ({ doc, req }) => {
+  doc.populatedAuthors = []
+  for (const author of doc.authors || []) {
+    const id = typeof author === 'object' ? author?.id : author
+    if (!id) continue
+    const user = await req.payload.findByID({
+      collection: 'users',
+      id,
+      depth: 0,
+      overrideAccess: true,
+      disableErrors: true,
+      select: { name: true, twitterHandle: true },
+      req,
+    })
+    if (user)
+      doc.populatedAuthors.push({
+        id: String(user.id),
+        name: user.name,
+        twitterHandle: user.twitterHandle,
+      })
   }
-
+  doc.authors = (doc.authors || []).map((author: number | { id: number }) =>
+    typeof author === 'object' ? author.id : author,
+  )
   return doc
 }
