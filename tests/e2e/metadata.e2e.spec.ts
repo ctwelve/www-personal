@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
+import { mf2 } from 'microformats-parser'
 import config from '../../src/payload.config'
 import { textContent } from '../helpers/content'
 
 test('page and article metadata use editorial titles, media facts, and actual authors', async ({
   page,
 }) => {
-  const payload = await getPayload({ config })
+  const payload = await getPayload({ config, key: 'metadata.e2e.spec' })
   const context = { disableRevalidate: true }
   const first = await payload.create({
     collection: 'users',
@@ -47,7 +48,7 @@ test('page and article metadata use editorial titles, media facts, and actual au
       authors: [first.id, second.id],
       _status: 'published',
       meta: {
-        title: 'An editorial title',
+        title: 'An editorial title <with care>',
         description: 'An editorial description',
         image: image.id,
       },
@@ -67,7 +68,7 @@ test('page and article metadata use editorial titles, media facts, and actual au
   })
   try {
     await page.goto(`http://localhost:3000/blog/${article.slug}`)
-    await expect(page).toHaveTitle('An editorial title')
+    await expect(page).toHaveTitle('An editorial title <with care>')
     await expect(page.locator('meta[name="twitter:creator"]')).toHaveAttribute(
       'content',
       '@FirstWriter',
@@ -81,10 +82,24 @@ test('page and article metadata use editorial titles, media facts, and actual au
     const schema = JSON.parse(
       (await page.locator('script[type="application/ld+json"]').textContent()) || '{}',
     )
+    expect(schema.headline).toBe('An editorial title <with care>')
     expect(schema.author.map((author: { name: string }) => author.name)).toEqual([
       'First writer',
       'Second writer',
     ])
+    const entry = mf2(await page.content(), { baseUrl: page.url() }).items.find((item) =>
+      item.type?.includes('h-entry'),
+    )
+    expect(entry?.properties.author).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          properties: expect.objectContaining({ name: ['First writer'] }),
+        }),
+        expect.objectContaining({
+          properties: expect.objectContaining({ name: ['Second writer'] }),
+        }),
+      ]),
+    )
     expect(schema.image).toMatch(/^http:\/\/localhost:3000\/api\/media\/file\//)
     expect(await page.content()).not.toContain(first.email)
     await payload.update({

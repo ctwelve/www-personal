@@ -72,6 +72,10 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    webmentions: Webmention;
+    'webmention-limits': WebmentionLimit;
+    'webmention-deliveries': WebmentionDelivery;
+    'webmention-publications': WebmentionPublication;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +98,10 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    webmentions: WebmentionsSelect<false> | WebmentionsSelect<true>;
+    'webmention-limits': WebmentionLimitsSelect<false> | WebmentionLimitsSelect<true>;
+    'webmention-deliveries': WebmentionDeliveriesSelect<false> | WebmentionDeliveriesSelect<true>;
+    'webmention-publications': WebmentionPublicationsSelect<false> | WebmentionPublicationsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -124,6 +132,8 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      verifyWebmention: TaskVerifyWebmention;
+      sendWebmention: TaskSendWebmention;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -768,6 +778,76 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmentions".
+ */
+export interface Webmention {
+  id: number;
+  key: string;
+  source: string;
+  target: number | BlogEntry;
+  sourceTitle?: string | null;
+  fingerprint?: string | null;
+  verification: 'pending' | 'verified' | 'invalid' | 'error';
+  moderation: 'pending' | 'approved' | 'rejected';
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-limits".
+ */
+export interface WebmentionLimit {
+  id: number;
+  bucket: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-deliveries".
+ */
+export interface WebmentionDelivery {
+  id: number;
+  key: string;
+  entry: number | BlogEntry;
+  source: string;
+  target: string;
+  endpoint?: string | null;
+  state: 'pending' | 'sent' | 'no-endpoint' | 'failed' | 'canceled';
+  attempts?: number | null;
+  error?: string | null;
+  /**
+   * Select and save to queue a fresh, bounded retry.
+   */
+  retry?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-publications".
+ */
+export interface WebmentionPublication {
+  id: number;
+  entry: number | BlogEntry;
+  fingerprint: string;
+  revision: number;
+  targets?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -909,7 +989,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'verifyWebmention' | 'sendWebmention' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -942,10 +1022,14 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'verifyWebmention' | 'sendWebmention' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -975,6 +1059,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'webmentions';
+        value: number | Webmention;
+      } | null)
+    | ({
+        relationTo: 'webmention-limits';
+        value: number | WebmentionLimit;
+      } | null)
+    | ({
+        relationTo: 'webmention-deliveries';
+        value: number | WebmentionDelivery;
+      } | null)
+    | ({
+        relationTo: 'webmention-publications';
+        value: number | WebmentionPublication;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1321,6 +1421,61 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmentions_select".
+ */
+export interface WebmentionsSelect<T extends boolean = true> {
+  key?: T;
+  source?: T;
+  target?: T;
+  sourceTitle?: T;
+  fingerprint?: T;
+  verification?: T;
+  moderation?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-limits_select".
+ */
+export interface WebmentionLimitsSelect<T extends boolean = true> {
+  bucket?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-deliveries_select".
+ */
+export interface WebmentionDeliveriesSelect<T extends boolean = true> {
+  key?: T;
+  entry?: T;
+  source?: T;
+  target?: T;
+  endpoint?: T;
+  state?: T;
+  attempts?: T;
+  error?: T;
+  retry?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webmention-publications_select".
+ */
+export interface WebmentionPublicationsSelect<T extends boolean = true> {
+  entry?: T;
+  fingerprint?: T;
+  revision?: T;
+  targets?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -1547,6 +1702,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  concurrencyKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1707,6 +1863,26 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskVerifyWebmention".
+ */
+export interface TaskVerifyWebmention {
+  input: {
+    id: number;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSendWebmention".
+ */
+export interface TaskSendWebmention {
+  input: {
+    id: number;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

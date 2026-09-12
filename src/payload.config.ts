@@ -12,6 +12,10 @@ import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Blog } from './collections/Blog'
+import { Webmentions, WebmentionLimits } from './collections/Webmentions'
+import { WebmentionDeliveries, WebmentionPublications } from './collections/WebmentionDeliveries'
+import { sendWebmention } from './webmentions/send'
+import { verifyWebmention } from './webmentions/tasks'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -58,7 +62,17 @@ export default buildConfig({
       connectionString: process.env.POSTGRES_URL || '',
     },
   }),
-  collections: [Pages, Blog, Media, Categories, Users],
+  collections: [
+    Pages,
+    Blog,
+    Media,
+    Categories,
+    Users,
+    Webmentions,
+    WebmentionLimits,
+    WebmentionDeliveries,
+    WebmentionPublications,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
   plugins: [
     ...plugins,
@@ -81,6 +95,7 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {
+    enableConcurrencyControl: true,
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
         // Allow logged in users to execute this endpoint (default)
@@ -96,7 +111,7 @@ export default buildConfig({
         return authHeader === `Bearer ${secret}`
       },
     },
-    tasks: [],
+    tasks: [verifyWebmention, sendWebmention],
   },
   email: resendAdapter({
     defaultFromAddress: 'webmaster@ctwelve.net',

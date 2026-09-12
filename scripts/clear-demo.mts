@@ -112,7 +112,7 @@ async function mediaObjects(id: number): Promise<BlobObject[]> {
 
 async function referencedByRetainedContent(entries: Entry[]): Promise<Entry[]> {
   const retained: unknown[] = []
-  for (const collection of ['pages', 'blog'] as const) {
+  for (const collection of ['pages', 'blog', 'media'] as const) {
     for (const draft of [false, true]) {
       const result = await payload.find({ collection, draft, depth: 0, pagination: false })
       retained.push(

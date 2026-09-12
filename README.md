@@ -292,3 +292,25 @@ Upload JPEG, PNG, WebP, AVIF, GIF, MP4, or WebM files up to 100 MiB. MP4 with H.
 Each user has an optional Twitter/X handle. Set the owner's identified account to `@TheCTwelve` in Users; other accounts retain their own values. Public attribution exposes only the user ID, display name, and handle. Twitter's single creator field uses the first assigned author, omitting it when that author has no handle. Article structured data includes all named authors. Updating a profile invalidates the blog and feed cache.
 
 Sharing images use the selected SEO media (a video's poster when selected), otherwise a blog hero image. Missing images produce no invented preview. Article canonical URLs, Open Graph data, and structured data use the configured public origin. Preview pages are marked noindex.
+
+### Feeds, archives, and references
+
+The latest 50 public entries appear with full content in RSS 2.0 (`/feed.xml`), Atom 1.0 (`/feed.atom`), and JSON Feed 1.1 (`/feed.json`). Stable entry IDs survive permalink changes. Feeds expose public author names and profile links, never account email addresses. Atom uses the site as its feed-level publisher when an entry has no assigned author. Drafts and future-dated entries are excluded. Feed responses are generated afresh so publication and profile changes are visible immediately.
+
+Blog listings contain 12 entries per page, newest first with an ID tie-breaker. Category and author links lead to filtered archives. Date links lead to UTC year/month archives, which also support year-only URLs. Empty archives explain their state; invalid dates and pages return 404. Articles and listings expose `h-entry`, `h-feed`, and author `h-card` microformats.
+
+`POST /webmention` accepts form-encoded `source` and `target` URLs for a published blog entry. Verification runs through Payload's durable jobs queue. Verified references remain hidden until approved in the Webmentions collection. Resubmission re-verifies the source and returns it to moderation; removed links become invalid. Public references show only a plain-text title and source link.
+
+Publishing or changing an entry's outbound links queues Webmentions for up to 50 distinct external targets. Removed links also receive an update. Unchanged link sets do not enqueue duplicate work. Delivery records expose pending, sent, no-endpoint, failed, and canceled states; the retry control starts another attempt for a failed delivery. Delivery is at least once: a recipient can receive a duplicate if a worker loses its response after the recipient accepts it.
+
+Next.js `after` starts queued work after the response, using the host's request-lifetime support. The existing daily Vercel Cron (`00:00 UTC`, authenticated with `CRON_SECRET`) runs due jobs as a fallback. Payload jobs retry failures with a 60-second exponential backoff and a retry budget of three; the actual next run depends on worker activity. Authenticated administrators can also run jobs through `/api/payload-jobs/run`. A daily fallback can mean a day of delay after an interrupted request or between retries.
+
+Incoming submissions are limited in the database to 20 per client per hour and 200 site-wide per hour. Remote verification/discovery/delivery allows public HTTP(S) addresses only, pins validated DNS answers, checks every redirect, and caps requests at 8 seconds, three redirects, and 1 MiB of response data. Requests never forward visitor credentials. The submission body is capped at 8 KiB.
+
+### Deploying the new base
+
+The Blog migration intentionally drops the template posts and their revisions. Deploy these migrations together with the new code; applying them separately while the old app is serving would break its Posts queries. Use an isolated database and Blob store for preview deployments. The `ci` build runs migrations before building, so a preview pointed at the production database is not isolated.
+
+After the new code and schema are live, run the demo cleanup plan against that environment, review its listed records and Blob objects, and apply that exact plan with the matching store credentials. The script explicitly deletes captured original and derivative Blob URLs, including old objects outside `media/`; it does not reconstruct their paths from the new adapter prefix. Retained pages, entries, and media protect their referenced assets. Set `@TheCTwelve` on the owner's account in Users. Refresh the deployment/cache after cleanup and verify the empty home, blog, feeds, CMS upload, and publishing flows.
+
+Local integration and Chromium browser tests use the isolated test database. The separate development Blob smoke tests cover real CMS client uploads, replacements/deletes, responsive images, and keyboard video playback; they do not modify production content. Cross-browser video playback still depends on the uploaded codec and browser support.

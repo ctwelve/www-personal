@@ -10,6 +10,7 @@ import RichText from '@/components/RichText'
 
 import type { BlogEntry } from '@/payload-types'
 
+import { References } from '@/webmentions/References'
 import { BlogHero } from '@/heros/BlogHero'
 import { articleSchema, serializeSchema } from '@/utilities/publishingMetadata'
 import { getDocumentURL } from '@/utilities/getDocumentURL'
@@ -47,20 +48,21 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
   // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
-  const url = '/blog/' + decodedSlug
+  const decodedSlug = slug
+  const url = '/blog/' + encodeURIComponent(decodedSlug)
   const post = await queryBlogEntryBySlug({ slug: decodedSlug })
 
   if (!post) return <PayloadRedirects url={url} />
 
   return (
-    <article className="pt-16 pb-16">
+    <article className="h-entry pt-16 pb-16">
       {!draft && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeSchema(articleSchema(post)) }}
         />
       )}
+      <link rel="webmention" href="/webmention" />
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -72,7 +74,12 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 
       <div className="flex flex-col items-center gap-4 pt-8">
         <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
+          <RichText
+            className="e-content max-w-[48rem] mx-auto"
+            data={post.content}
+            enableGutter={false}
+          />
+          {!draft && <References target={post.id} />}
           {post.relatedEntries && post.relatedEntries.length > 0 && (
             <RelatedEntries
               className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
@@ -88,7 +95,7 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
   // Decode to support slugs with special characters
-  const decodedSlug = decodeURIComponent(slug)
+  const decodedSlug = slug
   const post = await queryBlogEntryBySlug({ slug: decodedSlug })
 
   const metadata = await generateMeta({ doc: post, collection: 'blog' })
