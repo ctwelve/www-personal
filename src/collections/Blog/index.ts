@@ -133,6 +133,16 @@ export const Blog: CollectionConfig<'blog'> = {
               hasMany: true,
               relationTo: 'categories',
             },
+            {
+              name: 'tags',
+              type: 'relationship',
+              hasMany: true,
+              relationTo: 'tags',
+              admin: {
+                description:
+                  'Specific topics covered by this entry. Reuse existing tags when possible.',
+              },
+            },
           ],
           label: 'Meta',
         },

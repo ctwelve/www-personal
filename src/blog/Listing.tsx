@@ -8,11 +8,13 @@ import { blogPageSize, blogSort, publishedBlogWhere } from './published'
 
 export async function BlogListing({
   title,
+  description,
   where,
   page = '1',
   path = '/blog',
 }: {
   title: string
+  description?: string | null
   where?: Where
   page?: string
   path?: string
@@ -43,6 +45,7 @@ export async function BlogListing({
       <div className="listing-header">
         <span className="eyebrow">The journal</span>
         <h1 className="p-name">{title}</h1>
+        {description && <p>{description}</p>}
       </div>
       <nav aria-label="Blog navigation" className="listing-toolbar">
         <Link href="/blog">All entries</Link>

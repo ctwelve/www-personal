@@ -4,6 +4,7 @@ import { mergeOpenGraph } from './mergeOpenGraph'
 import { getDocumentURL } from './getDocumentURL'
 import { siteDescription } from './site'
 import { documentTitle, sharingImage } from './publishingMetadata'
+import { tagNames } from '@/blog/tags'
 
 export const generateMeta = async ({
   doc,
@@ -20,9 +21,11 @@ export const generateMeta = async ({
   // Twitter cards support one creator. Use the first assigned author's handle;
   // do not silently attribute their work to a later coauthor or the site owner.
   const creator = authors[0]?.twitterHandle || undefined
+  const tags = doc && 'tags' in doc ? tagNames(doc.tags) : []
   return {
     title,
     description,
+    keywords: tags.length ? tags : undefined,
     alternates: { canonical: url },
     openGraph: mergeOpenGraph({
       title,
@@ -32,6 +35,7 @@ export const generateMeta = async ({
       ...(collection === 'blog'
         ? {
             type: 'article' as const,
+            tags,
             publishedTime: doc?.publishedAt || undefined,
             modifiedTime: doc?.updatedAt || undefined,
             authors: authors.flatMap((author) =>

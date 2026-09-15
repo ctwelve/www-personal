@@ -9,6 +9,7 @@ import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { resendAdapter } from '@payloadcms/email-resend'
 
 import { Categories } from './collections/Categories'
+import { Tags } from './collections/Tags'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Blog } from './collections/Blog'
@@ -67,6 +68,7 @@ export default buildConfig({
     Blog,
     Media,
     Categories,
+    Tags,
     Users,
     Webmentions,
     WebmentionLimits,

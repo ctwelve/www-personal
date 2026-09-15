@@ -71,6 +71,7 @@ export interface Config {
     blog: BlogEntry;
     media: Media;
     categories: Category;
+    tags: Tag;
     users: User;
     webmentions: Webmention;
     'webmention-limits': WebmentionLimit;
@@ -97,6 +98,7 @@ export interface Config {
     blog: BlogSelect<false> | BlogSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     webmentions: WebmentionsSelect<false> | WebmentionsSelect<true>;
     'webmention-limits': WebmentionLimitsSelect<false> | WebmentionLimitsSelect<true>;
@@ -255,6 +257,10 @@ export interface BlogEntry {
   };
   relatedEntries?: (number | BlogEntry)[] | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Specific topics covered by this entry. Reuse existing tags when possible.
+   */
+  tags?: (number | Tag)[] | null;
   meta?: {
     title?: string | null;
     /**
@@ -406,6 +412,22 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  description?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1057,6 +1079,10 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null)
@@ -1287,6 +1313,7 @@ export interface BlogSelect<T extends boolean = true> {
   content?: T;
   relatedEntries?: T;
   categories?: T;
+  tags?: T;
   meta?:
     | T
     | {
@@ -1392,6 +1419,18 @@ export interface CategoriesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }

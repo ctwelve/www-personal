@@ -19,6 +19,7 @@ import { articleSchema, serializeSchema } from '@/utilities/publishingMetadata'
 import { getDocumentURL } from '@/utilities/getDocumentURL'
 import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { populatedTags, tagPath } from '@/blog/tags'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -82,6 +83,16 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 
       <div className="container article-body">
         <RichText className="e-content mx-auto" data={post.content} enableGutter={false} />
+        {populatedTags(post.tags).length > 0 && (
+          <nav aria-label="Entry tags" className="article-tags">
+            <span>Tags</span>
+            {populatedTags(post.tags).map((tag) => (
+              <Link key={tag.id} className="p-category" rel="tag" href={tagPath(tag.slug)}>
+                {tag.name}
+              </Link>
+            ))}
+          </nav>
+        )}
         {!draft && <References target={post.id} />}
         <div className="article-end">
           <Link className="text-link" href="/blog">

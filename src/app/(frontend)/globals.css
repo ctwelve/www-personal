@@ -600,6 +600,27 @@ a:hover {
   justify-content: space-between;
   gap: 1rem;
 }
+.article-tags {
+  max-width: 680px;
+  margin: 2.5rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.article-tags a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.article-tags a:hover {
+  color: var(--primary);
+}
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--card);

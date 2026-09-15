@@ -2,6 +2,7 @@ import type { BlogEntry, Media, Page } from '@/payload-types'
 import { getDocumentURL } from './getDocumentURL'
 import { getServerSideURL } from './getURL'
 import { siteDescription, siteName } from './site'
+import { tagNames } from '@/blog/tags'
 
 type Document = Partial<Page> | Partial<BlogEntry>
 export const documentTitle = (doc: Document | null) =>
@@ -44,6 +45,7 @@ export const articleSchema = (doc: BlogEntry) => {
     datePublished: doc.publishedAt || undefined,
     dateModified: doc.updatedAt || undefined,
     image: image?.url,
+    keywords: tagNames(doc.tags),
     author: doc.populatedAuthors
       ?.filter((author) => author.name)
       .map((author) => ({
