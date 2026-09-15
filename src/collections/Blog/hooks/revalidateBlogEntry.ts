@@ -9,7 +9,12 @@ export const revalidateBlogEntry: CollectionAfterChangeHook<BlogEntry> = ({
   previousDoc,
   req: { payload, context },
 }) => {
-  if (!context.disableRevalidate) {
+  // Payload creates an empty autosave draft while rendering the creation screen.
+  // Only published content changes need to invalidate the public Blog caches.
+  if (
+    !context.disableRevalidate &&
+    (doc._status === 'published' || previousDoc?._status === 'published')
+  ) {
     revalidatePath('/blog', 'layout')
     revalidateTag('blog-content', 'max')
     revalidateTag('redirects', 'max')

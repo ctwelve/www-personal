@@ -38,4 +38,10 @@ test.describe('Admin Panel', () => {
     const editViewArtifact = page.locator('input[name="title"]')
     await expect(editViewArtifact).toBeVisible()
   })
+
+  test('can open the Blog creation editor', async () => {
+    await page.goto('http://localhost:3000/admin/collections/blog/create')
+    await expect(page.locator('input[name="title"]')).toBeVisible()
+    await expect(page.locator('[contenteditable="true"]').first()).toBeVisible()
+  })
 })
