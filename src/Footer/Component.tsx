@@ -1,3 +1,4 @@
+import { Rss } from 'lucide-react'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import Link from 'next/link'
 import React from 'react'
@@ -20,9 +21,16 @@ export async function Footer() {
         <div className="footer-links">
           <p>Words, code, and a place to call my own.</p>
           <nav aria-label="Footer navigation">
-            <a href="/feed.xml">RSS</a>
-            <a href="/feed.atom">Atom</a>
-            <a href="/feed.json">JSON Feed</a>
+            <a className="inline-flex items-center gap-2" href="/feed.xml">
+              <Rss size={14} aria-hidden="true" className="shrink-0" />
+              RSS
+            </a>
+            <a className="inline-flex items-center gap-2" href="/feed.atom">
+              Atom
+            </a>
+            <a className="inline-flex items-center gap-2" href="/feed.json">
+              JSON Feed
+            </a>
             {navItems.map(({ link }, i) => {
               return <CMSLink key={i} {...link} />
             })}

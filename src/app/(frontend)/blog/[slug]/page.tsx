@@ -1,3 +1,4 @@
+import { Rss } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { RelatedEntries } from '@/blocks/RelatedEntries/Component'
@@ -87,6 +88,7 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
             Back to the journal
           </Link>
           <a className="text-link" href="/feed.xml">
+            <Rss size={16} aria-hidden="true" className="shrink-0" />
             Follow via RSS
           </a>
         </div>

@@ -1,3 +1,4 @@
+import { Rss } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
@@ -42,13 +43,21 @@ export async function BlogListing({
       <div className="listing-header">
         <span className="eyebrow">The journal</span>
         <h1 className="p-name">{title}</h1>
-        <p>Entries, observations, and occasional diversions.</p>
       </div>
       <nav aria-label="Blog navigation" className="listing-toolbar">
         <Link href="/blog">All entries</Link>
-        <a href="/feed.xml">RSS</a>
-        <a href="/feed.atom">Atom</a>
-        <a href="/feed.json">JSON Feed</a>
+        <a className="inline-flex items-center gap-2" href="/feed.xml">
+          <Rss size={14} aria-hidden="true" className="shrink-0" />
+          RSS
+        </a>
+        <a className="inline-flex items-center gap-2" href="/feed.atom">
+          <Rss size={14} aria-hidden="true" className="shrink-0" />
+          Atom
+        </a>
+        <a className="inline-flex items-center gap-2" href="/feed.json">
+          <Rss size={14} aria-hidden="true" className="shrink-0" />
+          JSON Feed
+        </a>
       </nav>
       {!entries.totalDocs ? (
         <p>No published entries yet.</p>

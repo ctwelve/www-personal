@@ -68,8 +68,8 @@ export const BlogHero: React.FC<{ post: BlogEntry }> = ({ post }) => {
         </div>
       </div>
       {heroImage && typeof heroImage === 'object' && (
-        <div className="container article-image">
-          <Media priority resource={heroImage} size="(max-width: 1200px) 100vw, 1104px" />
+        <div className="article-image">
+          <Media priority resource={heroImage} size="(max-width: 1600px) 100vw, 1600px" />
         </div>
       )}
     </>
