@@ -67,7 +67,11 @@ test('RSS, Atom and JSON share the full published stream and stable entry IDs', 
       'href',
       '/feed.atom',
     )
-    await expect(page.getByRole('link', { name: 'RSS', exact: true })).toBeVisible()
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Blog navigation' })
+        .getByRole('link', { name: 'RSS', exact: true }),
+    ).toBeVisible()
   } finally {
     await payload.delete({
       collection: 'blog',

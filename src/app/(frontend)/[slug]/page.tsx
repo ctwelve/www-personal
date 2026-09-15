@@ -5,8 +5,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
-import Link from 'next/link'
-import { siteName } from '@/utilities/site'
+import { HomeJournal } from '@/components/HomeJournal'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
@@ -55,15 +54,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   })
 
   if (!page && slug === 'home') {
-    return (
-      <main className="container py-24">
-        <h1 className="text-4xl font-semibold mb-6">{siteName}</h1>
-        <p className="mb-6">A new website is taking shape.</p>
-        <Link className="underline" href="/blog">
-          Visit the blog
-        </Link>
-      </main>
-    )
+    return <HomeJournal />
   }
 
   if (!page) {

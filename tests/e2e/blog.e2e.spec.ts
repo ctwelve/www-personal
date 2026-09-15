@@ -66,7 +66,7 @@ test('a published blog entry is discoverable at its new public address', async (
     const listing = mf2(await page.content(), { baseUrl: page.url() })
     const feed = listing.items.find((item) => item.type?.includes('h-feed'))
     expect(feed?.children?.some((item) => item.type?.includes('h-entry'))).toBe(true)
-    await page.getByRole('link', { name: 'The first real entry' }).click()
+    await page.getByRole('link', { name: 'The first real entry', exact: true }).click()
     await expect(page).toHaveURL('http://localhost:3000/blog/the-first-real-entry')
     await expect(page.getByText('Hello from the new blog.')).toBeVisible()
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(

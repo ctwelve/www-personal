@@ -38,9 +38,13 @@ export async function BlogListing({
         ? path
         : `${path}?page=${number}`
   return (
-    <main className="h-feed container pt-24 pb-24">
-      <h1 className="p-name text-4xl mb-8">{title}</h1>
-      <nav aria-label="Blog navigation" className="flex flex-wrap gap-4 mb-8">
+    <main className="h-feed container blog-listing">
+      <div className="listing-header">
+        <span className="eyebrow">The journal</span>
+        <h1 className="p-name">{title}</h1>
+        <p>Entries, observations, and occasional diversions.</p>
+      </div>
+      <nav aria-label="Blog navigation" className="listing-toolbar">
         <Link href="/blog">All entries</Link>
         <a href="/feed.xml">RSS</a>
         <a href="/feed.atom">Atom</a>

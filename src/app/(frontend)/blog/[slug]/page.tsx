@@ -7,6 +7,7 @@ import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
+import Link from 'next/link'
 import RichText from '@/components/RichText'
 
 import type { BlogEntry } from '@/payload-types'
@@ -16,7 +17,6 @@ import { BlogHero } from '@/heros/BlogHero'
 import { articleSchema, serializeSchema } from '@/utilities/publishingMetadata'
 import { getDocumentURL } from '@/utilities/getDocumentURL'
 import { generateMeta } from '@/utilities/generateMeta'
-import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 export async function generateStaticParams() {
@@ -63,7 +63,7 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
   if (!post) return <PayloadRedirects url={url} />
 
   return (
-    <article className="h-entry pt-16 pb-16">
+    <article className="h-entry">
       {!draft && (
         <script
           type="application/ld+json"
@@ -71,7 +71,6 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
         />
       )}
       <link rel="webmention" href="/webmention" />
-      <PageClient />
 
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
@@ -80,21 +79,23 @@ export default async function BlogEntry({ params: paramsPromise }: Args) {
 
       <BlogHero post={post} />
 
-      <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
-          <RichText
-            className="e-content max-w-[48rem] mx-auto"
-            data={post.content}
-            enableGutter={false}
-          />
-          {!draft && <References target={post.id} />}
-          {post.relatedEntries && post.relatedEntries.length > 0 && (
-            <RelatedEntries
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedEntries.filter((post) => typeof post === 'object')}
-            />
-          )}
+      <div className="container article-body">
+        <RichText className="e-content mx-auto" data={post.content} enableGutter={false} />
+        {!draft && <References target={post.id} />}
+        <div className="article-end">
+          <Link className="text-link" href="/blog">
+            Back to the journal
+          </Link>
+          <a className="text-link" href="/feed.xml">
+            Follow via RSS
+          </a>
         </div>
+        {post.relatedEntries && post.relatedEntries.length > 0 && (
+          <RelatedEntries
+            className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
+            docs={post.relatedEntries.filter((post) => typeof post === 'object')}
+          />
+        )}
       </div>
     </article>
   )
