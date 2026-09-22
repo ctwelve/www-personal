@@ -591,14 +591,39 @@ a:hover {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.8em;
 }
-.medium-impact-hero + .page-block {
+.page-hero + .page-block {
   margin-top: 2rem;
 }
-.medium-impact-hero + .page-block > .content-block {
+.page-hero + .page-block > .content-block {
   margin-top: 0;
 }
-.medium-impact-hero + .page-block > .content-block .payload-richtext > :first-child {
+.page-hero + .page-block > .content-block .payload-richtext > :first-child {
   margin-top: 0;
+}
+/* Hero copy has a compact scale independent of article typography. */
+.payload-richtext.prose.hero-overlay-copy {
+  color: #fff;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  --tw-prose-bold: #fff;
+}
+.payload-richtext.prose.hero-overlay-copy :where(h1, h2, h3, h4) {
+  color: #fff;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.2;
+  margin-block: 0 0.5em;
+}
+.payload-richtext.prose.hero-overlay-copy :where(p) {
+  margin-block: 0 0.75em;
+}
+.payload-richtext.prose.hero-overlay-copy :where(a) {
+  color: #b9d2ff;
+}
+.payload-richtext.prose.hero-overlay-copy > :last-child,
+.low-impact-hero .payload-richtext.prose > :last-child {
+  margin-bottom: 0;
 }
 .payload-richtext.prose.hero-caption {
   color: var(--muted-foreground);
