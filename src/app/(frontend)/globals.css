@@ -591,6 +591,27 @@ a:hover {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.8em;
 }
+.medium-impact-hero + .page-block {
+  margin-top: 2rem;
+}
+.medium-impact-hero + .page-block > .content-block {
+  margin-top: 0;
+}
+.medium-impact-hero + .page-block > .content-block .payload-richtext > :first-child {
+  margin-top: 0;
+}
+.payload-richtext.prose.hero-caption {
+  color: var(--muted-foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.payload-richtext.prose.hero-caption :where(p) {
+  margin-block: 0 0.5em;
+}
+.payload-richtext.prose.hero-caption > :last-child {
+  margin-bottom: 0;
+}
 .article-end {
   max-width: 680px;
   margin: 3.5rem auto 0;
