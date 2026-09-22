@@ -4,8 +4,16 @@ import './corner.css'
 
 const print = localFont({
   src: [
-    { path: '../../fonts/source-serif-4-normal.woff2', weight: '200 900', style: 'normal' },
-    { path: '../../fonts/source-serif-4-italic.woff2', weight: '200 900', style: 'italic' },
+    {
+      path: '../../../public/fonts/source-serif-4-normal.woff2',
+      weight: '200 900',
+      style: 'normal',
+    },
+    {
+      path: '../../../public/fonts/source-serif-4-italic.woff2',
+      weight: '200 900',
+      style: 'italic',
+    },
   ],
   variable: '--corner-serif',
   display: 'swap',

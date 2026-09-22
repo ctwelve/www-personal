@@ -11,7 +11,7 @@ a compact C12 identity. Homepage copy and the monogram remain open to refinement
 
 Source Serif 4 is self-hosted through `next/font/local`. The normal and italic
 Latin variable fonts come from `@fontsource-variable/source-serif-4` version
-5.3.0; their SIL Open Font License is retained in `src/fonts`.
+5.3.0; their SIL Open Font License is retained in `public/fonts`.
 
 ## Light and dark themes
 
