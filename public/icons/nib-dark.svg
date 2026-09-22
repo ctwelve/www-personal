@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop class="start" stop-color="#70e2eb"/>
+      <stop class="end" offset="1" stop-color="#dfa1ff"/>
+    </linearGradient>
+    <mask id="orbit-cutout"><rect width="64" height="64" fill="white"/>
+      <g transform="rotate(32 32 32)"><path d="M32 5L47 35L42 53H22L17 35Z" fill="black" stroke="black" stroke-width="3"/></g>
+    </mask>
+  </defs>
+
+  <ellipse cx="32" cy="34" rx="28" ry="11" transform="rotate(-24 32 34)" fill="none" stroke="url(#ink)" stroke-width="3.5" mask="url(#orbit-cutout)"/>
+  <g transform="rotate(32 32 32)"><path fill="url(#ink)" fill-rule="evenodd" d="M32 5L47 35L42 53H22L17 35ZM30.5 8V29A4.5 4.5 0 1 0 33.5 29V8Z"/></g></svg>

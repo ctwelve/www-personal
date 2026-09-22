@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import localFont from 'next/font/local'
 import './corner.css'
+import { siteAppMetadata } from '@/utilities/siteAppMetadata'
+
+export const metadata = siteAppMetadata
 
 const print = localFont({
   src: [
@@ -22,6 +25,9 @@ const print = localFont({
 export default function CornerLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={print.variable}>
+      <head>
+        <link href="/safari-pinned-tab.svg" rel="mask-icon" color="#14658c" />
+      </head>
       <body className="corner-body">
         <a className="corner-skip" href="#corner-main">
           Skip to the performance

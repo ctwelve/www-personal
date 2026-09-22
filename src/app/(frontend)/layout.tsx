@@ -16,6 +16,7 @@ import { draftMode } from 'next/headers'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
+import { siteAppMetadata, siteViewport } from '@/utilities/siteAppMetadata'
 
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -52,8 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml" />
         <link rel="alternate" type="application/atom+xml" title="Atom" href="/feed.atom" />
         <link rel="alternate" type="application/feed+json" title="JSON Feed" href="/feed.json" />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/safari-pinned-tab.svg" rel="mask-icon" color="#14658c" />
         {/* Vercel Analytics and Speed Insights scripts */}
         <SpeedInsights />
         <Analytics />
@@ -81,9 +81,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 }
 
 export const metadata: Metadata = {
+  ...siteAppMetadata,
   metadataBase: new URL(getServerSideURL()),
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
   },
 }
+
+export const viewport = siteViewport

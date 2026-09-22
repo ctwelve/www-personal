@@ -1,14 +1,38 @@
+# Dependencies and generated output
+node_modules/
+.next/
+.vercel/
+build/
+dist/
+out/
+output/
+.tmp/
+tmp/
+temp/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 **/payload-types.ts
-.tmp
-**/.git
-**/.hg
-**/.pnp.*
-**/.svn
-**/.yarn/**
-**/build
-**/dist/**
-**/node_modules
-**/temp
-**/docs/**
-tsconfig.json
+**/payload-generated-schema.ts
+next-env.d.ts
+*.tsbuildinfo
+pnpm-lock.yaml
+public/media/
+public/robots.txt
+public/sitemap*.xml
 
+# Generated vector assets; edit scripts/generate-site-icons.mjs instead
+public/favicon.svg
+public/safari-pinned-tab.svg
+public/icons/*.svg
+
+# Vendored agent tooling and VCS internals
+.agents/
+.codex/
+.git/
+.hg/
+.svn/
+.yarn/
+.pnp.*

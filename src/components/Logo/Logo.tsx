@@ -12,7 +12,22 @@ export const Logo = (props: Props) => {
 
   return (
     <span className={clsx('brand', className)}>
-      <Image src="/favicon.svg" alt="" width={40} height={40} unoptimized />
+      <Image
+        className="dark:hidden"
+        src="/icons/nib-light.svg"
+        alt=""
+        width={40}
+        height={40}
+        unoptimized
+      />
+      <Image
+        className="hidden dark:block"
+        src="/icons/nib-dark.svg"
+        alt=""
+        width={40}
+        height={40}
+        unoptimized
+      />
       <span className="brand-name">
         {siteName}
         <span className="brand-subtitle">A personal journal</span>

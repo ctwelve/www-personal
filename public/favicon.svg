@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#2157c8"/><path d="M30 18h-6c-8 0-12 5-12 14s4 14 12 14h6" fill="none" stroke="#fff" stroke-width="6"/><path d="m34 25 5-4v23M46 23h7v10h-7v11h9" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop class="start" stop-color="#14658c"/>
+      <stop class="end" offset="1" stop-color="#963bbb"/>
+    </linearGradient>
+    <mask id="orbit-cutout"><rect width="64" height="64" fill="white"/>
+      <g transform="rotate(32 32 32)"><path d="M32 5L47 35L42 53H22L17 35Z" fill="black" stroke="black" stroke-width="3"/></g>
+    </mask>
+  </defs>
+  <style>@media(prefers-color-scheme:dark){.start{stop-color:#70e2eb}.end{stop-color:#dfa1ff}}</style>
+  <ellipse cx="32" cy="34" rx="28" ry="11" transform="rotate(-24 32 34)" fill="none" stroke="url(#ink)" stroke-width="3.5" mask="url(#orbit-cutout)"/>
+  <g transform="rotate(32 32 32)"><path fill="url(#ink)" fill-rule="evenodd" d="M32 5L47 35L42 53H22L17 35ZM30.5 8V29A4.5 4.5 0 1 0 33.5 29V8Z"/></g></svg>
