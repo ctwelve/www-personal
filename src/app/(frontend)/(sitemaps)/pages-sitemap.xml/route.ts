@@ -30,6 +30,8 @@ const getPagesSitemap = unstable_cache(
     const dateFallback = new Date().toISOString()
 
     const defaultSitemap = [
+      { loc: `${SITE_URL}/` },
+      { loc: `${SITE_URL}/codex-corner` },
       {
         loc: `${SITE_URL}/search`,
         lastmod: dateFallback,
@@ -51,7 +53,10 @@ const getPagesSitemap = unstable_cache(
           })
       : []
 
-    return [...defaultSitemap, ...sitemap]
+    // A CMS home page can resolve to the same URL as the permanent homepage.
+    return Array.from(
+      new Map([...defaultSitemap, ...sitemap].map((page) => [page.loc, page])).values(),
+    )
   },
   ['pages-sitemap'],
   {

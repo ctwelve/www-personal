@@ -20,7 +20,7 @@ export async function Footer() {
 
         <div className="footer-links">
           <p>Words, code, and a place to call my own.</p>
-          <nav aria-label="Footer navigation">
+          <nav aria-label="Syndication feeds">
             <a className="inline-flex items-center gap-2" href="/feed.xml">
               <Rss size={14} aria-hidden="true" className="shrink-0" />
               RSS
@@ -31,11 +31,14 @@ export async function Footer() {
             <a className="inline-flex items-center gap-2" href="/feed.json">
               JSON Feed
             </a>
-            {navItems.map(({ link }, i) => {
-              return <CMSLink key={i} {...link} />
-            })}
-            <Link href="/codex-corner">Codex Corner</Link>
           </nav>
+          {navItems.length > 0 && (
+            <nav aria-label="Site links">
+              {navItems.map(({ link }, i) => {
+                return <CMSLink key={i} {...link} />
+              })}
+            </nav>
+          )}
         </div>
       </div>
     </footer>
