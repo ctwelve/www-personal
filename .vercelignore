@@ -1,4 +1,4 @@
-# CLI source uploads only. Git-based deployments use the committed repository.
+# Deployment source exclusions, including this project's Git-triggered builds.
 # Vercel already excludes node_modules, .next, .git, and its local metadata.
 
 # Local configuration and scratch output
@@ -13,22 +13,22 @@
 *.tsbuildinfo
 *.log
 
-# Development-only material
+# Tooling and documentation not imported by the application or build
 /.agents/
 /.codex/
 /.github/
 /docs/
-/tests/
 /coverage/
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/
-playwright.config.ts
-vitest.config.mts
 AGENTS.md
 CLAUDE.md
 README.md
+
+# Keep tests/, vitest.setup.ts, and the test runner configs together:
+# the build's TypeScript check follows imports from the root setup files.
 
 # Local uploads; production media is hosted in Blob
 /public/media/
