@@ -32,12 +32,13 @@ export async function Footer() {
               JSON Feed
             </a>
           </nav>
-          <nav aria-label="Site links">
-            {navItems.map(({ link }, i) => {
-              return <CMSLink key={i} {...link} />
-            })}
-            <Link href="/codex-corner">Codex Corner</Link>
-          </nav>
+          {navItems.length > 0 && (
+            <nav aria-label="Site links">
+              {navItems.map(({ link }, i) => {
+                return <CMSLink key={i} {...link} />
+              })}
+            </nav>
+          )}
         </div>
       </div>
     </footer>
