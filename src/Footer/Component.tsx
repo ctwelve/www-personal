@@ -34,6 +34,7 @@ export async function Footer() {
             {navItems.map(({ link }, i) => {
               return <CMSLink key={i} {...link} />
             })}
+            <Link href="/codex-corner">Codex Corner</Link>
           </nav>
         </div>
       </div>
