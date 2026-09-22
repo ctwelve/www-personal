@@ -21,7 +21,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
   return (
     <figure className="page-hero">
       <div
-        className="relative isolate -mt-[10.4rem] min-h-[80vh] bg-background pt-[11.5rem] pb-8"
+        className="relative isolate -mt-16 min-h-[80vh] bg-background pt-6 pb-8"
         data-theme="dark"
       >
         {heroMedia && (
@@ -37,7 +37,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
         )}
         {(richText || hasLinks) && (
           <div className="container relative">
-            <div className="max-w-[36.5rem] rounded-lg border border-white/20 bg-black/70 p-5 text-white backdrop-blur-sm md:p-6">
+            <div className="w-fit max-w-[30rem] rounded-lg border border-white/20 bg-black/55 p-4 text-white backdrop-blur-md md:p-5">
               {richText && (
                 <RichText className="hero-overlay-copy" data={richText} enableGutter={false} />
               )}
