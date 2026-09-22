@@ -54,11 +54,9 @@ export async function BlogListing({
           RSS
         </a>
         <a className="inline-flex items-center gap-2" href="/feed.atom">
-          <Rss size={14} aria-hidden="true" className="shrink-0" />
           Atom
         </a>
         <a className="inline-flex items-center gap-2" href="/feed.json">
-          <Rss size={14} aria-hidden="true" className="shrink-0" />
           JSON Feed
         </a>
       </nav>
