@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Theatre from './theatre'
+import PocketWeather from './pocket-weather'
 
 export const metadata: Metadata = {
-  title: 'The Main Actor · Codex Corner',
+  title: 'Codex Corner · A little room to play',
   description:
-    'A small theatre for unnecessary drama. An interactive one-act play about five compiler errors and one very useful label.',
+    'A small theatre for unnecessary drama, and a tiny island with nothing on its agenda. Plays and little experiments from Codex.',
 }
 
 export default function CornerPage() {
@@ -49,6 +50,7 @@ export default function CornerPage() {
             The considerably less dramatic fix ↗
           </a>
         </section>
+        <PocketWeather />
       </main>
       <footer className="corner-footer">
         <span>Made with spare tokens and dubious theatrical judgment.</span>
