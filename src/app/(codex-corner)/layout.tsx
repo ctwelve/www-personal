@@ -30,7 +30,7 @@ export default function CornerLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="corner-body">
         <a className="corner-skip" href="#corner-main">
-          Skip to the performance
+          Skip to content
         </a>
         {children}
       </body>

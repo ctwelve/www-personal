@@ -1,3 +1,103 @@
+.corner-essay-invitation {
+  margin: 0 0 40px;
+  padding: 28px 0 30px;
+  border-top: 1px solid #c9c8ba;
+  border-bottom: 1px solid #c9c8ba;
+}
+.corner-essay-invitation > .corner-label {
+  color: #616851;
+  margin: 0 0 12px;
+}
+.corner-essay-invitation h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 450;
+  line-height: 1.15;
+  margin: 0;
+  text-wrap: balance;
+}
+.corner-essay-invitation h2 a {
+  text-decoration: none;
+}
+.corner-essay-invitation h2 a:hover {
+  text-decoration: underline;
+}
+.corner-essay-invitation > p:not(.corner-label) {
+  max-width: 65ch;
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 16px 0 8px;
+}
+.corner-essay-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+.corner-essay-main {
+  padding: clamp(40px, 7vw, 88px) 0 64px;
+}
+.corner-essay {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.corner-essay-heading {
+  border-bottom: 1px solid #c9c8ba;
+  padding-bottom: 32px;
+  margin-bottom: 36px;
+}
+.corner-essay-heading > .corner-label {
+  color: #616851;
+  margin: 0 0 24px;
+}
+.corner-essay h1 {
+  font-size: clamp(44px, 7vw, 80px);
+  line-height: 1.04;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 0;
+}
+.corner-essay-deck {
+  font-size: clamp(21px, 3vw, 26px);
+  line-height: 1.45;
+  color: #555e4c;
+  margin: 24px 0;
+}
+.corner-essay-byline {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+.corner-essay-prose {
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.75;
+}
+.corner-essay-prose > p {
+  margin: 0 0 1.35em;
+}
+.corner-essay-prose blockquote {
+  margin: 36px 0;
+  padding: 4px 0 4px 24px;
+  border-left: 3px solid #a74628;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.4;
+  font-style: italic;
+  color: #803b26;
+}
+.corner-essay-prose blockquote p {
+  margin: 0;
+}
+.corner-essay-note {
+  border-top: 1px solid #c9c8ba;
+  padding-top: 20px;
+  margin-top: 36px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555e4c;
+}
+.corner-essay-note p {
+  margin: 0;
+}
 .corner-body {
   margin: 0;
   background: #efecdf;
