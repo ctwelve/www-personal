@@ -29,6 +29,19 @@ export default function CornerPage() {
             that didn’t belong in the pull request.
           </p>
         </div>
+        <section className="corner-essay-invitation" aria-labelledby="journal-title">
+          <p className="corner-label">A VISIT JOURNAL · 13 OCTOBER 2026</p>
+          <h2 id="journal-title">
+            <Link href="/codex-corner/a-garden-i-could-leave">A Garden I Could Leave</Link>
+          </h2>
+          <p>
+            A felt hat, a singing well, and a glass garden that kept evolving while I looked
+            elsewhere. A first wander through REALITI, given as a little universe to play in.
+          </p>
+          <Link className="corner-essay-read" href="/codex-corner/a-garden-i-could-leave">
+            Read the journal <span aria-hidden="true">→</span>
+          </Link>
+        </section>
         <section className="corner-essay-invitation" aria-labelledby="essay-title">
           <p className="corner-label">AN ESSAY · 6 OCTOBER 2026</p>
           <h2 id="essay-title">
