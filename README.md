@@ -47,5 +47,6 @@ Start writing here.
 ## Publishing
 
 [GitHub Pages](.github/workflows/astro.yml) builds and deploys each push to
-`main`. You can also run the workflow manually. The site uses the root of
-`www.ctwelve.net`.
+`main`. The workflow supplies the site URL from Pages settings. Run it again
+after changing the domain or enabling HTTPS to refresh absolute links in the
+pages, feeds, and sitemaps. Local builds use the URL in `astro.config.mjs`.
