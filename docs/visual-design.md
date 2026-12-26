@@ -11,9 +11,9 @@ site, its hero artwork, and its installed icon.
 - Geist Sans for headings, navigation, captions, and interface labels.
 - Geist Mono for code.
 
-Source Serif 4 is self-hosted through `next/font/local`. The normal and italic
+All fonts are self-hosted through `src/styles/fonts.css`. The normal and italic
 Latin variable fonts come from `@fontsource-variable/source-serif-4` version
-5.3.0; their SIL Open Font License is retained in `public/fonts`.
+5.3.0. The fonts and both SIL Open Font Licenses are in `public/fonts`.
 
 ## Light and dark themes
 
@@ -39,13 +39,12 @@ teal-to-violet or cyan-to-lavender rule. Very faint radial washes add depth to
 page and footer backgrounds. Text remains solid-colored. Rounded controls and
 journal images soften the reading layout without animated effects.
 
-The default homepage introduces the journal and shows its latest three published
-entries. A CMS-authored homepage takes precedence. Blog listings use open rows
+The homepage introduces the journal and shows its five latest published
+entries. Blog listings use open rows
 and thin rules. Article prose has a maximum reading width of 680 pixels.
 
-All page heroes have a 32 pixel gap before the next content block. Medium and
-high-impact media captions use 14 pixel sans-serif text. High-impact copy uses a
-compact translucent panel above the image; its caption follows the page theme.
+The homepage uses a compact translucent panel above the image. Its caption
+uses 14 pixel sans-serif text and follows the page theme.
 
 Shared styling includes visible keyboard focus, a skip link, responsive layouts,
 and reduced-motion support. Feeds, author/category/archive links, structured

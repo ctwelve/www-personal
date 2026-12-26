@@ -1,0 +1,65 @@
+---
+import { publishedPosts } from '../lib/blog'
+import Page from '../layouts/Page.astro'
+import Cards from '../components/Cards.astro'
+const posts = await publishedPosts()
+const terms = posts.map(({ data, body, id }) =>
+  [data.title, id, data.description, data.category, ...data.tags, body].join(' ').toLowerCase(),
+)
+---
+
+<Page title="Search | cTwelve.net">
+  <section class="container blog-listing">
+    <div class="search-box">
+      <h1>Search</h1>
+      <form role="search" action="/search/">
+        <label class="sr-only" for="search">
+          Search
+        </label>
+        <input
+          id="search"
+          name="q"
+          type="search"
+          placeholder="Search the journal"
+          autocomplete="off"
+        />
+      </form>
+      <p role="status" id="empty" hidden>
+        No results found.
+      </p>
+    </div>
+    <div id="results" data-terms={JSON.stringify(terms)}>
+      <Cards posts={posts} />
+    </div>
+  </section>
+</Page>
+<script>
+  const input = document.querySelector<HTMLInputElement>('#search')!
+  const results = document.getElementById('results')!
+  const terms: string[] = JSON.parse(results.dataset.terms!)
+  const cards = results.querySelectorAll<HTMLElement>('.journal-card')
+  const empty = document.getElementById('empty')!
+  function filter() {
+    const query = input.value.toLowerCase().trim()
+    let count = 0
+    cards.forEach((card, i) => {
+      const show = terms[i].includes(query)
+      card.hidden = !show
+      if (show) count++
+    })
+    empty.hidden = count > 0
+  }
+  function restore() {
+    input.value = new URL(location.href).searchParams.get('q') ?? ''
+    filter()
+  }
+  input.addEventListener('input', () => {
+    const url = new URL(location.href)
+    if (input.value) url.searchParams.set('q', input.value)
+    else url.searchParams.delete('q')
+    history.replaceState(null, '', url)
+    filter()
+  })
+  window.addEventListener('popstate', restore)
+  restore()
+</script>

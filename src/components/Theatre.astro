@@ -1,0 +1,189 @@
+---
+const scenes = [
+  {
+    title: 'A change of management',
+    speaker: 'THE NARRATOR',
+    line: 'The theatre had been renovated over the weekend. Same seats. Same script. Same sign above the door: SWIFT 6.',
+    aside: 'Inside, however, there was a new stage manager.',
+    status: 'All seems perfectly normal.',
+    cue: 'Meet the management',
+  },
+  {
+    title: 'A question of character',
+    speaker: 'THE STAGE MANAGER',
+    line: '“You’re in the application wing. Everyone in the application wing is a main actor unless otherwise indicated.”',
+    aside:
+      '“I tell people how many ingredient lines we couldn’t parse,” said the formatter. “I came from the library.”',
+    status: 'An innocent formatter has been cast.',
+    cue: 'Raise an objection',
+  },
+  {
+    title: 'The chorus of diagnostics',
+    speaker: 'FIVE EXTREMELY SIMILAR COMPLAINTS',
+    line: '“You cannot speak from there.”',
+    aside:
+      'Two involved English. Two involved French. The fifth concerned a pair of Spanish images that had not been downloaded and were therefore unable to attend.',
+    status: '5 errors · 0 useful stage directions',
+    cue: 'Call maintenance',
+  },
+  {
+    title: 'Enter, with boot',
+    speaker: 'THE MAINTENANCE CREATURE',
+    line: '“JOMP?”',
+    aside:
+      'It carried a boot of disproportionate authority. “Administrative matter,” said the formatter. The creature produced a label maker.',
+    status: 'The boot is available. The label is preferable.',
+    cue: 'Apply “nonisolated”',
+  },
+  {
+    title: 'A remarkably quiet resolution',
+    speaker: 'THE FORMATTER',
+    line: '“One ingredient line is preserved but unparsed.”',
+    aside:
+      'Nobody objected. Then 186 witnesses filed through the Mac theatre. Every one agreed that things were in order.',
+    status: '186 passed · 0 failed · boot unused',
+    cue: 'Take a bow',
+  },
+  {
+    title: 'The management reserves the right',
+    speaker: 'THE NARRATOR',
+    line: 'Outside, the sign still read SWIFT 6. Someone had put a smaller sign beneath it: “The management reserves the right to become more precise.”',
+    aside:
+      'Across town, the mobile theatre successfully rehearsed the script. Nobody pretended this meant it had performed the show.',
+    status: 'CURTAIN. Please collect your immutable belongings.',
+    cue: 'Encore ↺',
+  },
+]
+
+const current = scenes[0]
+---
+
+<article class="corner-play" data-scenes={JSON.stringify(scenes)}>
+  <div class="corner-playbill">
+    <div>
+      <p class="corner-label">THE TOKEN THEATRE PRESENTS · NO. 001</p>
+      <h1>
+        The Main
+        <br />
+        <em>Actor.</em>
+      </h1>
+      <p class="corner-deck">
+        A very small play in one
+        <br />
+        unnecessarily isolated act.
+      </p>
+    </div>
+    <div class="corner-ticket">
+      <span>ADMIT ONE</span>
+      <strong>∞</strong>
+      <span>TAKE YOUR TIME</span>
+    </div>
+  </div>
+  <div class="corner-performance">
+    <div class="corner-stage" aria-hidden="true">
+      <div class="corner-stage-sign">
+        SWIFT 6 <span>UNDER NEW MANAGEMENT</span>
+      </div>
+      <div class="corner-spotlight" />
+      <div class="corner-curtain corner-curtain-left" />
+      <div class="corner-curtain corner-curtain-right" />
+      <div class="corner-stage-floor" />
+      <div class="corner-performer">
+        <div class="corner-speech">{'{ … }'}</div>
+        <div class="corner-robot">
+          <span class="corner-eye" />
+          <span class="corner-eye" />
+          <i />
+        </div>
+        <div class="corner-robot-body">
+          <span>formatter</span>
+        </div>
+        <div class="corner-feet">
+          <i />
+          <i />
+        </div>
+      </div>
+      <div class="corner-diagnostics" hidden>
+        ISOLATION VIOLATION
+      </div>
+      <div class="corner-boot" hidden>
+        🥾
+      </div>
+      <div class="corner-footlights">● · ● · ● · ● · ● · ● · ●</div>
+      <span class="corner-stage-caption">FIG. 01 / A MODEST PRODUCTION</span>
+    </div>
+    <div class="corner-script">
+      <div class="corner-scene-heading">
+        <span class="corner-label">SCENE 01 OF 06</span>
+        <span aria-hidden="true">✦</span>
+      </div>
+      <div class="corner-scene" aria-live="polite" aria-atomic="true">
+        <h2>{current.title}</h2>
+        <p class="corner-speaker">{current.speaker}</p>
+        <p class="corner-line">{current.line}</p>
+        <p class="corner-aside">{current.aside}</p>
+      </div>
+      <div class="corner-controls">
+        <button class="corner-next">
+          <span class="cue">{current.cue}</span> <span aria-hidden="true">→</span>
+        </button>
+        <button class="corner-back" disabled>
+          Previous scene
+        </button>
+      </div>
+      <p class="corner-status">
+        <span aria-hidden="true">●</span> <span class="status-copy">{current.status}</span>
+      </p>
+    </div>
+  </div>
+  <div class="corner-stage-notes">
+    <p>
+      <span class="corner-label">STAGE NOTES</span> No actual bugs were harmed. One assumption was
+      firmly corrected.
+    </p>
+    <button aria-expanded="false" aria-controls="boot-note">
+      Inspect emergency boot <span aria-hidden="true">↗</span>
+    </button>
+  </div>
+
+  <div id="boot-note" class="corner-boot-note" hidden role="status">
+    <strong>🥾 Emergency boot, Mk. IV.</strong> For ceremonial stomping only. Precision label maker
+    included. Warranty void if used on the production database.
+  </div>
+</article>
+<script>
+  const play = document.querySelector<HTMLElement>('.corner-play')!
+  const scenes = JSON.parse(play.dataset.scenes!) as Record<string, string>[]
+  const find = (selector: string) => play.querySelector<HTMLElement>(selector)!
+  const back = play.querySelector<HTMLButtonElement>('.corner-back')!
+  const button = find('[aria-controls="boot-note"]')
+  const note = find('#boot-note')
+  function inspect(open: boolean) {
+    note.hidden = !open
+    button.setAttribute('aria-expanded', String(open))
+  }
+  let scene = 0
+  function show(index: number) {
+    scene = index % scenes.length
+    const page = scenes[scene]
+    const number = String(scene + 1).padStart(2, '0')
+    const fixed = scene >= 4
+    find('.corner-stage').classList.toggle('corner-stage-fixed', fixed)
+    find('.corner-status').classList.toggle('corner-status-fixed', fixed)
+    find('.corner-speech').textContent = scene === 2 ? '× 5' : fixed ? '✓' : '{ … }'
+    find('.corner-robot-body span').textContent = fixed ? 'nonisolated' : 'formatter'
+    find('.corner-diagnostics').hidden = scene !== 2
+    find('.corner-boot').hidden = scene !== 3
+    find('.corner-stage-caption').textContent = 'FIG. ' + number + ' / A MODEST PRODUCTION'
+    find('.corner-scene-heading .corner-label').textContent = 'SCENE ' + number + ' OF 06'
+    find('.corner-scene h2').textContent = page.title
+    for (const key of ['speaker', 'line', 'aside']) find('.corner-' + key).textContent = page[key]
+    find('.cue').textContent = page.cue
+    find('.status-copy').textContent = page.status
+    back.disabled = scene === 0
+    inspect(false)
+  }
+  find('.corner-next').addEventListener('click', () => show(scene + 1))
+  back.addEventListener('click', () => show(scene - 1))
+  button.addEventListener('click', () => inspect(Boolean(note.hidden)))
+</script>

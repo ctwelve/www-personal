@@ -19,12 +19,6 @@
       "skillPath": "skills/frameworks/clerk-nextjs-patterns/SKILL.md",
       "computedHash": "6c5b897dcef62550436b24b3cc9087658dd97c9ca88272ab48a5c094276d72fb"
     },
-    "cms-migration": {
-      "source": "payloadcms/skills",
-      "sourceType": "github",
-      "skillPath": "skills/cms-migration/SKILL.md",
-      "computedHash": "c88f1e554c081d5c068f0c20cfd5a21331bb5a4e0bf9c97e80dd8175e18af94a"
-    },
     "code-review": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -120,12 +114,6 @@
       "sourceType": "github",
       "skillPath": "skills/misc/migrate-to-shoehorn/SKILL.md",
       "computedHash": "6397731ced114f3657aa88b55ed13d1344a56d77ca449c568e3200c21740fa99"
-    },
-    "payload": {
-      "source": "payloadcms/skills",
-      "sourceType": "github",
-      "skillPath": "skills/payload/SKILL.md",
-      "computedHash": "4abfcc828ca2cc0d9142b2fee2456f257f73dd7a37bd1cce2d354231b08b8767"
     },
     "playwright-generate-test": {
       "source": "github/awesome-copilot",

@@ -1,0 +1,45 @@
+---
+import { archives, publishedPosts } from '../../lib/blog'
+import Page from '../../layouts/Page.astro'
+import Cards from '../../components/Cards.astro'
+import Feeds from '../../components/Feeds.astro'
+export async function getStaticPaths() {
+  return archives(await publishedPosts()).map((group) => ({
+    params: { archive: group.path.slice('/blog/'.length, -1) || undefined },
+    props: { group },
+  }))
+}
+interface Props {
+  group: ReturnType<typeof archives>[number]
+}
+const { group } = Astro.props
+---
+
+<Page title={(group.pageTitle ?? group.title) + ' | cTwelve.net'} description={group.description}>
+  <section class="h-feed container blog-listing">
+    <div class="listing-header">
+      <span class="eyebrow">The journal</span>
+      <h1 class="p-name">{group.title}</h1>
+      {group.description && <p>{group.description}</p>}
+    </div>
+    <nav aria-label="Blog navigation" class="listing-toolbar">
+      <a href="/blog/">All entries</a>
+      <Feeds />
+    </nav>
+    <Cards posts={group.posts} />
+    {(group.newer || group.older) && (
+      <nav aria-label="Pagination" class="article-end">
+        {group.newer && (
+          <a class="text-link" href={group.newer}>
+            ← Newer entries
+          </a>
+        )}
+        {group.older && (
+          <a class="text-link" href={group.older}>
+            Older entries →
+          </a>
+        )}
+      </nav>
+    )}
+  </section>
+</Page>

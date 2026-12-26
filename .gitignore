@@ -1,38 +1,22 @@
-# Dependencies and framework/build output
 node_modules/
-/.next/
-/build/
-/dist/
-/out/
+.pnpm-store/
+.astro/
+dist/
 *.tsbuildinfo
-next-env.d.ts
-/.vercel/
-
-# Local credentials; sanitized examples may be committed
 .env*
-!.env.example
-!.env.*.example
-
-# Local media and generated sitemap output
+.vercel/
+.next/
+next-env.d.ts
 /public/media/
-/public/robots.txt
-/public/sitemap*.xml
-
-# Design drafts and scratch files (production assets belong in public/)
 /output/
 /.tmp/
 /tmp/
 /temp/
-
-# Test artifacts
 /coverage/
 /test-results/
 /playwright-report/
 /blob-report/
-/playwright/.cache/
-
-# Editor and operating-system files
 .DS_Store
+*.log
 *.swp
 *.swo
-*.log

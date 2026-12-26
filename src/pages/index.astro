@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets'
+import Page from '../layouts/Page.astro'
+import Cards from '../components/Cards.astro'
+import workshop from '../assets/workshop-universe.png'
+import { publishedPosts } from '../lib/blog'
+const alt =
+  'A cat loafs beside an open notebook and a 3D printer making an armillary sphere beneath a star-filled sky. Nearby sit Aquinas’s Summa Theologiae, a pink flamingo, and a steaming mug.'
+const posts = (await publishedPosts()).slice(0, 5)
+---
+
+<Page
+  title="Welcome | cTwelve.net: a personal website and blog"
+  description="from the mind of cTwelve: books, thoughts, rants, links, maybe some experiments with Codex. We'll see!"
+  image={workshop}
+  alt={alt}
+>
+  <figure class="page-hero">
+    <div class="backdrop">
+      <Image
+        src={workshop}
+        alt={alt}
+        widths={[960, 1440, 1942]}
+        sizes="(min-aspect-ratio: 12/5) 100vw, 192vh"
+        quality={88}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="container">
+        <div class="welcome">
+          <h1>Welcome!</h1>
+          <p>Start at the blog, I guess?</p>
+          <a href="/blog/">Latest blog entries →</a>
+        </div>
+      </div>
+    </div>
+    <figcaption class="container hero-caption">
+      <p>
+        Faith, reason, and a suspiciously mechanical bird.{' '}
+        <em>All work subject to feline approval.</em>
+      </p>
+      <p>
+        <strong>Note:</strong> this state of affairs was chosen by the cat, and not by the author,
+        who chose neither the cat nor his begrudging affection for said cat.
+      </p>
+    </figcaption>
+  </figure>
+  <section class="container home-journal h-feed" aria-label="Latest entries">
+    <Cards posts={posts} />
+  </section>
+</Page>

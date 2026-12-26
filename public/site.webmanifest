@@ -25,7 +25,7 @@
       "name": "Latest writing",
       "short_name": "Journal",
       "description": "Read the latest journal entries.",
-      "url": "/blog",
+      "url": "/blog/",
       "icons": [{ "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

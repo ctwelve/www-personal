@@ -19,9 +19,8 @@ the script. The generator uses the existing Sharp dependency.
   surfaces that consume mask icons, including applicable pinned-tab/Touch Bar versions.
 
 `public/site.webmanifest` gives the site a stable root identity, standalone launch
-mode, midnight launch background, and a shortcut to the journal. Both public
-layouts link it through `src/utilities/siteAppMetadata.ts`; the Payload admin
-layout retains its own identity. Browser toolbar colors on the main site follow
+mode, midnight launch background, and a shortcut to the journal. Both layouts link it through
+`src/components/Head.astro`. Browser toolbar colors on the main site follow
 the system appearance using media-qualified viewport metadata.
 
 Installed icons use the single midnight treatment: OS handling of dark or tinted

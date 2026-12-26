@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets'
+import { author, datePath, displayDate, labelPath, postPath, type Post } from '../lib/blog'
+interface Props {
+  posts: Post[]
+}
+const { posts } = Astro.props
+---
+
+<div class="journal-grid">
+  {posts.map((post) => {
+    const { data } = post
+    return (
+      <article class="h-entry journal-card">
+        {data.image && (
+          <div class="journal-image">
+            <Image
+              src={data.image}
+              alt={data.alt!}
+              widths={[440, 800, 1200, 1600]}
+              sizes="(max-width: 700px) 100vw, 570px"
+              style={{ objectPosition: data.position }}
+            />
+          </div>
+        )}
+        <div class="journal-card-body">
+          {data.category && (
+            <div class="eyebrow">
+              <a class="p-category" href={labelPath('category', data.category)}>
+                {data.category}
+              </a>
+            </div>
+          )}
+          <h3 class="p-name">
+            <a class="u-url" href={postPath(post)}>
+              {data.title}
+            </a>
+          </h3>
+          <p class="p-summary">{data.description}</p>
+          <div class="journal-meta">
+            <a href={datePath(data.pubDate)}>
+              <time class="dt-published" datetime={data.pubDate.toISOString()}>
+                {displayDate(data.pubDate)}
+              </time>
+            </a>
+            {data.updated && (
+              <time class="dt-updated sr-only" datetime={data.updated.toISOString()}>
+                {displayDate(data.updated)}
+              </time>
+            )}
+            <a class="p-author h-card" href={author.path}>
+              <span class="p-name">{author.name}</span>
+            </a>
+          </div>
+          <a class="text-link read-entry" href={postPath(post)}>
+            Read entry <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    )
+  })}
+</div>

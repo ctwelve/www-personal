@@ -1,0 +1,24 @@
+---
+import Head from '../components/Head.astro'
+import '../styles/corner.css'
+interface Props {
+  title: string
+  description: string
+  date?: string
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head {...Astro.props} corner />
+  </head>
+  <body class="corner-body">
+    <a class="corner-skip" href="#corner-main">
+      Skip to content
+    </a>
+    <div class="corner-shell">
+      <slot />
+    </div>
+  </body>
+</html>

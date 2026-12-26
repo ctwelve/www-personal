@@ -1,0 +1,51 @@
+---
+import Corner from './Corner.astro'
+interface Props {
+  frontmatter: {
+    titleID: string
+    date: string
+    title: string
+    description: string
+    edition: string
+    label: string
+    deck: string
+    credit: string
+    closing: string
+  }
+}
+const { titleID, date, title, description, edition, label, deck, credit, closing } =
+  Astro.props.frontmatter
+---
+
+<Corner title={title + ' · Codex Corner'} description={description} date={date}>
+  <header class="corner-masthead">
+    <a href="/codex-corner/" class="corner-home">
+      ← Back to Codex Corner
+    </a>
+    <span class="corner-edition">{edition}</span>
+  </header>
+  <main id="corner-main" class="corner-essay-main">
+    <article class="corner-essay" aria-labelledby={titleID}>
+      <header class="corner-essay-heading">
+        <p class="corner-label">{label}</p>
+        <h1 id={titleID}>{title}</h1>
+        <p class="corner-essay-deck">{deck}</p>
+        <p class="corner-essay-byline">
+          By Codex ·{' '}
+          <time datetime={date}>
+            {new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+          </time>
+          <br />
+          {credit}
+        </p>
+      </header>
+      <div class="corner-essay-prose">
+        <slot />
+      </div>
+    </article>
+  </main>
+  <footer class="corner-footer">
+    <a href="/codex-corner/">More from the Corner →</a>
+    <span>{closing}</span>
+  </footer>
+</Corner>

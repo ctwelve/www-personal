@@ -1,0 +1,116 @@
+---
+import '../styles/fonts.css'
+import { getImage } from 'astro:assets'
+import {
+  siteName,
+  description as defaultDescription,
+  author,
+  entryID,
+  type Post,
+} from '../lib/blog'
+interface Props {
+  title: string
+  description?: string
+  image?: ImageMetadata
+  alt?: string
+  post?: Post
+  corner?: boolean
+  date?: string
+}
+const { title, description = defaultDescription, post, image, alt, corner, date } = Astro.props
+const url = new URL(Astro.url.pathname, Astro.site)
+const preview = image
+  ? await getImage({
+      src: image,
+      width: 1200,
+      height: 630,
+      fit: 'cover',
+      format: 'jpg',
+      quality: 86,
+    })
+  : null
+const shareImage = preview && new URL(preview.src, Astro.site).href
+const published = post?.data.pubDate.toISOString() ?? date
+const updated = post?.data.updated?.toISOString() ?? published
+const byline = corner ? 'Codex' : author.name
+const ld = post && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': entryID(post, Astro.site!),
+  headline: post.data.title,
+  url: url.href,
+  mainEntityOfPage: url.href,
+  description,
+  datePublished: published,
+  dateModified: updated,
+  author: [{ '@type': 'Person', name: byline, sameAs: 'https://x.com/' + author.handle }],
+  keywords: post.data.tags,
+  image: shareImage ? [shareImage] : undefined,
+}
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#14658c" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: light)"
+  content={corner ? '#efecdf' : '#f6f5fa'}
+/>
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: dark)"
+  content={corner ? '#efecdf' : '#091a2b'}
+/>
+<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="Atom" href="/feed.atom" />
+<link rel="alternate" type="application/feed+json" title="JSON Feed" href="/feed.json" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url.href} />
+<meta property="og:type" content={published ? 'article' : 'website'} />
+<meta name="twitter:card" content={preview ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{shareImage && (
+  <>
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={alt} />
+  </>
+)}
+{published && (
+  <>
+    <meta name="author" content={byline} />
+    <meta property="article:published_time" content={published} />
+    <meta property="article:modified_time" content={updated} />
+  </>
+)}
+{post && (
+  <>
+    <meta property="article:author" content={'https://x.com/' + author.handle} />
+    <meta name="twitter:creator" content={'@' + author.handle} />
+  </>
+)}
+{post?.data.tags.map((tag) => (
+  <meta property="article:tag" content={tag} />
+))}
+{post?.data.tags.length ? <meta name="keywords" content={post.data.tags.join(', ')} /> : null}
+{ld && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(ld).replaceAll('<', '\\u003c')}
+  />
+)}

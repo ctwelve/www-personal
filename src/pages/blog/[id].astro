@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets'
+import { render } from 'astro:content'
+import Page from '../../layouts/Page.astro'
+import {
+  author,
+  datePath,
+  displayDate,
+  labelPath,
+  postPath,
+  publishedPosts,
+  type Post,
+} from '../../lib/blog'
+export async function getStaticPaths() {
+  return (await publishedPosts()).map((post) => ({ params: { id: post.id }, props: { post } }))
+}
+interface Props {
+  post: Post
+}
+const { post } = Astro.props
+const { data } = post
+const { Content } = await render(post)
+const showUpdate =
+  data.updated &&
+  data.updated.toISOString().slice(0, 10) !== data.pubDate.toISOString().slice(0, 10)
+---
+
+<Page
+  title={(data.pageTitle ?? data.title) + ' | cTwelve.net'}
+  description={data.description}
+  image={data.image}
+  alt={data.alt}
+  post={post}
+>
+  <article class="h-entry">
+    <header class="container article-heading">
+      <a class="article-back" href="/blog/">
+        <span aria-hidden="true">←</span> Back to the journal
+      </a>
+      {data.category && (
+        <div class="eyebrow">
+          <a class="p-category" href={labelPath('category', data.category)}>
+            {data.category}
+          </a>
+        </div>
+      )}
+      <h1 class="p-name">
+        <a class="u-url" href={postPath(post)}>
+          {data.title}
+        </a>
+      </h1>
+      <div class="article-meta">
+        <a class="p-author h-card" href={author.path}>
+          <span class="p-name">{author.name}</span>
+        </a>
+        <a href={datePath(data.pubDate)}>
+          <time class="dt-published" datetime={data.pubDate.toISOString()}>
+            {displayDate(data.pubDate)}
+          </time>
+        </a>
+        {data.updated && (
+          <span class:list={[{ 'sr-only': !showUpdate }]}>
+            Updated{' '}
+            <time class="dt-updated" datetime={data.updated.toISOString()}>
+              {displayDate(data.updated)}
+            </time>
+          </span>
+        )}
+      </div>
+    </header>
+    {data.image && (
+      <div class="article-image">
+        <Image
+          src={data.image}
+          widths={[540, 860, 1200, 1600]}
+          sizes="(max-width: 1600px) 100vw, 1600px"
+          loading="eager"
+          alt={data.alt!}
+        />
+      </div>
+    )}
+    <div class="container article-body">
+      <div class="prose e-content">
+        <Content />
+      </div>
+      {data.tags.length > 0 && (
+        <nav aria-label="Entry tags" class="article-tags">
+          <span>Tags</span>
+          {data.tags.map((tag) => (
+            <a class="p-category" rel="tag" href={labelPath('tag', tag)}>
+              {tag}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div class="article-end">
+        <a href="/blog/" class="text-link">
+          Back to the journal
+        </a>
+        <a class="text-link" href="/feed.xml">
+          Follow via RSS
+        </a>
+      </div>
+    </div>
+  </article>
+</Page>
