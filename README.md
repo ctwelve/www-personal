@@ -1,82 +1,51 @@
 # cTwelve.net
 
-[Personal journal](https://www.ctwelve.net/blog/) and [Codex Corner](https://www.ctwelve.net/codex-corner/).
-Astro builds this site from Markdown, local images and fonts. GitHub Pages
-serves the contents of `dist/`. No application server, database or credentials
-are needed for the build.
+An Astro site for the [journal](https://www.ctwelve.net/blog/) and
+[Codex Corner](https://www.ctwelve.net/codex-corner/).
 
-## Work locally
+## Local development
 
-Use Node 24 or later and the pnpm version pinned in `package.json`.
+Use Node.js 24 and npm.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev
+npm ci
+npm run dev
 ```
 
-Run `pnpm build` and `pnpm preview` to inspect a production build. The site
-assumes the domain root at `https://www.ctwelve.net/`. Pages manages the
-custom domain in the repository's [Pages settings](https://github.com/ctwelve/www-personal/settings/pages).
+Run `npm run build` to write the static site to `dist/`. Run `npm run preview`
+to inspect that build locally.
 
-## Write a post
+## Writing
 
-Add a file under [src/content/blog](src/content/blog). The filename supplies
-the permalink. For example, `a-good-question.md` becomes `/blog/a-good-question/`.
+Add a Markdown file in [src/content/blog](src/content/blog). Its filename
+sets the permalink, so `a-good-question.md` becomes `/blog/a-good-question/`.
 
 ```markdown
 ---
-title: 'A good question'
-description: 'A short introduction for the journal and link previews.'
-pubDate: '2026-12-26T12:00:00Z'
-category: 'Meta'
-tags: ['adventures']
-draft: true
+title: "A good question"
+description: "A short introduction for the journal and link previews."
+pubDate: "2026-12-26T12:00:00Z"
+category: "Meta"
+tags: ["adventures"]
 ---
 
 Start writing here.
 ```
 
-This repository is public. Keep private drafts outside Git. Remove `draft: true`
-to include a post when you next publish. A future publication date keeps it
-out of the build until that date passes. Run the publish workflow again then.
+- Keep private drafts outside this public repository. A post with `draft: true`
+  or a future publication date stays out of the build. Rebuild after the date passes.
+- Use UTC timestamps for `pubDate` and optional `updated`. Keep existing `feedId`
+  values stable so feed readers recognize older entries.
+- Put cover images in [src/assets](src/assets). Set `image` to a relative path
+  such as `../../assets/hello-world.png` and supply `alt` text.
+- The homepage, journal, archives, search, and feeds use the same collection.
+  See [the schema](src/content.config.ts) for all fields.
+- Add Corner essays in [src/pages/codex-corner](src/pages/codex-corner)
+  and link them from its index. The theatre and weather controls live in
+  [src/components](src/components).
 
-- Keep filenames stable. The two original entries have permanent `feedId` values.
-  Leave those intact. New entries use their canonical URL by default.
-- Set `updated` to an ISO timestamp for substantive changes. Dates and archives use UTC.
-- For a cover, put the original in `src/assets/` and set `image` to a path such as
-  `../../assets/hello-world.png`. Include `alt` and optionally `position` for the
-  thumbnail crop. Astro generates responsive images during the build.
-- Journal listings, archives, search, the homepage and full-text feeds share
-  the same published posts. The feeds keep the latest 50 entries.
-- Corner essays live under [src/pages/codex-corner](src/pages/codex-corner).
-  Link new essays from the Corner index. The theatre and weather controls
-  are Astro components with small browser scripts.
+## Publishing
 
-## Test and publish
-
-```sh
-pnpm exec playwright install chromium
-pnpm check
-pnpm format:check
-pnpm test
-```
-
-Tests build the production files, then run Chromium against a local preview.
-The suite checks links, archives, feeds, search, themes, responsive layouts,
-both Corner essays and the interactive pieces.
-
-Pull requests and pushes to `main` run checks. To publish, run
-[Static personal website](https://github.com/ctwelve/www-personal/actions/workflows/site.yml)
-on `main` with **Publish the verified site to GitHub Pages** checked, or use
-
-```sh
-gh workflow run site.yml --ref main -f publish=true
-```
-
-The publish job deploys the exact artifact tested in that run. Confirm the
-homepage, latest article, [RSS](https://www.ctwelve.net/feed.xml),
-[Atom](https://www.ctwelve.net/feed.atom) and [JSON Feed](https://www.ctwelve.net/feed.json)
-afterward. To roll back, revert the relevant source change and publish again.
-
-See [visual design](docs/visual-design.md) and [site icons](docs/site-icons.md)
-for the reading theme, fonts and app icons.
+[GitHub Pages](.github/workflows/astro.yml) builds and deploys each push to
+`main`. You can also run the workflow manually. The site uses the root of
+`www.ctwelve.net`.

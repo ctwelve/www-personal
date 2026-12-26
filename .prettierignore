@@ -1,9 +1,0 @@
-node_modules
-dist
-.astro
-.agents
-output
-test-results
-pnpm-lock.yaml
-public
-src/content
