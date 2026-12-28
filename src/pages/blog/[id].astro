@@ -69,7 +69,7 @@ const showUpdate =
       </div>
     </header>
     {data.image && (
-      <div class="article-image">
+      <figure class="article-image">
         <Image
           src={data.image}
           widths={[540, 860, 1200, 1600]}
@@ -77,7 +77,13 @@ const showUpdate =
           loading="eager"
           alt={data.alt!}
         />
-      </div>
+        {data.imageCredit && (
+          <figcaption>
+            {data.imageCredit.text}{' '}
+            <a href={data.imageCredit.url}>{data.imageCredit.source}</a>
+          </figcaption>
+        )}
+      </figure>
     )}
     <div class="container article-body">
       <div class="prose e-content">

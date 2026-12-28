@@ -18,6 +18,9 @@ const blog = defineCollection({
         tags: z.array(z.string().min(1)).default([]),
         image: image().optional(),
         alt: z.string().optional(),
+        imageCredit: z
+          .object({ text: z.string().min(1), source: z.string().min(1), url: z.httpUrl() })
+          .optional(),
         position: z.string().default('50% 50%'),
       })
       .refine((data) => !data.image || !!data.alt, 'Give the article image a text alternative.'),
