@@ -31,11 +31,11 @@ const { posts } = Astro.props
               </a>
             </div>
           )}
-          <h3 class="p-name">
+          <h2 class="p-name">
             <a class="u-url" href={postPath(post)}>
               {data.title}
             </a>
-          </h3>
+          </h2>
           <p class="p-summary">{data.description}</p>
           <div class="journal-meta">
             <a href={datePath(data.pubDate)}>
