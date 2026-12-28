@@ -75,6 +75,31 @@
 .corner-essay-prose > p {
   margin: 0 0 1.35em;
 }
+.corner-essay-prose samp {
+  display: inline-block;
+  padding: 0.35em 1em;
+  background: #000;
+  color: #52f7cb;
+  font-family: var(--font-geist-mono), monospace;
+}
+.corner-essay-prose samp::after {
+  content: '';
+  display: inline-block;
+  width: 1ch;
+  border-bottom: 2px solid;
+  vertical-align: -0.2em;
+}
+.corner-essay-prose img {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  margin: 0 auto;
+}
+.corner-essay-prose img + em {
+  display: block;
+  margin-top: 0.6em;
+  text-align: center;
+}
 .corner-essay-prose blockquote {
   margin: 36px 0;
   padding: 4px 0 4px 24px;
