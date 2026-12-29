@@ -2,6 +2,7 @@
 title: "Some thoughts on our public life"
 description: "It occurs to me that the fellow watching in absolute horror as I try to save this country might love it every bit as much as I do."
 pubDate: "2026-12-28T20:18:52Z"
+updated: "2026-12-29T16:56:46Z"
 category: "Politics"
 tags: ["elections", "patriotism", "conservatism", "church"]
 image: "../../assets/the-verdict-of-the-people.jpg"
@@ -12,11 +13,13 @@ imageCredit:
   url: "https://www.slam.org/collection/objects/29776/"
 ---
 
-I remember quite clearly a few moments when I thought to myself, "Things are going off the rails." The first that really struck me was the 2000 election between Al Gore and George W. Bush. Probably no coincidence that I'd just turned seventeen and was becoming aware of these things. There was so much about that election that seemed strange. I remember wondering who the heck W even was. Why did we need another Bush? Why was Gore so off-puttingly...something?
+I remember quite clearly a few moments when I thought to myself, "Things are going off the rails." The first that really struck me was the 2000 election between Al Gore and George W. Bush.
 
-I hadn't paid much attention to the Democratic primaries that year. The election itself, of course, got so insane none of us could ignore it. The farce of the hanging chads, the endless lawsuits back and forth. It doesn't really matter who you were rooting for at the time. What I found much more interesting and alarming was the team ball.
+The farce of the hanging chads, the endless lawsuits back and forth. It doesn't really matter who you were rooting for at the time. What I found much more interesting and alarming was the team ball.
 
-To me, at least, that election marked the point when our politics stopped being about friendly adversaries and a loyal opposition. It stopped being about disagreements over policy. I began to understand that the disagreement was far, far deeper and more fundamental.
+I was seventeen. I don't suppose I was in much of a position to tell you when we'd lost the notion of friendly adversaries and a loyal opposition.
+
+I can tell you when I first missed it.
 
 To this very day, you can still see _"Wellstone!"_ bumper stickers in the Lake of the Isles area of Minneapolis, usually on old, well-maintained Subarus. _"That sure was an awfully well-timed airplane accident"_ was hardly an unheard-of or even particularly disreputable thing to say. People still have Opinions.
 
@@ -38,8 +41,6 @@ Now, whatever was going on in the Union that morning, I've *long* marveled at th
 
 What bothers me a great deal more is the possibility of arriving at a consensus as to what might be safe to *think*.
 
-I originally wrote, right here, "Most people cannot see what is happening right in front of their eyes."
-
 To be honest, I believe something darker. I think damn near everybody will go to considerable trouble to avoid a hard truth. It's a form of conflict avoidance. I think, in retrospect, it's a matter of spirit.
 
 When I saw Donald Trump descend his golden escalator that day in 2015, I believe...I knew, _somehow_, that he was almost certain to win. I started saying this to my friends and family. It earned me a great deal of enmity, which I don't necessarily begrudge them, but it still stings. I never once said I was _happy_ about it, only that I thought he was _likely to win._
@@ -50,11 +51,7 @@ Now, I will admit to a certain perverse thrill about all this. By this point I c
 
 So why the thrill? Trump was a massive _"fuck you"_ to the forces that, at least to me, were quite obviously either callously allowing the American Experiment to fail, amorally profiting from its decline, or actively hastening its demise.
 
-It is only human to take delight in seeing one's foes stymied, especially in what are, if we're being honest, mostly harmless ways. Many will object to that last statement, probably loudly, but they tend to forget the costs of their own policies. Which is the point I'm getting to.
-
-Politics are too expensive because the stakes are too high. The first consequence of this is tribalism.
-
-And it has given us some truly awful presidential candidates. I am approaching 44 years of age. My personal view is that the last good president we had was the elder Bush, or possibly Clinton in his first term. Every election since has been worse than the one before. We're well past good vs. bad, or even bad vs. worse. We're down to choosing between two catastrophic forms of awful.
+It is only human to take delight in seeing one's foes stymied, especially in what are, if we're being honest, mostly harmless ways. Many will object to that last statement, probably loudly, but they tend to forget the costs of their own policies.
 
 I've never voted *for* any presidential candidate in my life. I've only voted *against* consequences, accepting *other* consequences as, well, a consequence.
 
@@ -90,19 +87,11 @@ I told you I was willing to accept certain consequences when I voted. Who else d
 
 Now, I tend to confuse people by being _insufficiently on-team_. So whose team *am* I on?
 
-I am on Team America. I am on Team Constitution, Team Equal Before Our Creator. I am on Team Law and Order. I believe anyone can come here and succeed. I believe race and blood have no place in determining an individual's success. Let each succeed or fail on his own merits. I believe it is right and proper to be wary of importing vast swathes of foreign peoples because American values are not natural to blood-and-soil ethnonationalism. Adaptation takes time. The Melting Pot *matters.*
+I am on Team America. I am on Team Constitution, Team Equal Before Our Creator. I am on Team Law and Order.
 
 I am powerfully anti-Communist. And anti-Fascist, in the sense in which that word actually means something, not in the sense of "I don't like them." I am powerfully anti-Groyper. Powerfully anti-Woke. Extremists can go fuck themselves.
 
-I am pro-freedom because freedom, properly understood, is the capacity and room to do the good. It is not license to do anything whatever.
-
-I believe in the individual. As far as possible, he should be free to do as he wishes. I believe the society he lives in has a say, too. Certain things are forbidden in the public space.
-
-Truth matters. It is objective. "Your truth" holds for your favorite color. It does not hold for a personal reality others must obey. You're under no obligation to entertain my delusions, either.
-
-In other words, I am *conservative.* In the actually liberal sense of the word!
-
-I'm also a Catholic, which rather complicates my earlier instructions to the extremists.
+I'm also a Catholic, which doesn't mesh well with what I just wrote, now does it?
 
 I believe that to love is to will the good of the other. This does not mean affirming them or being nice or affectionate. It means to will their good as much as the above allows.
 
