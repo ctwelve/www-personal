@@ -3,6 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -24,6 +25,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "turbo": "^2.11.18"
   }
 }
