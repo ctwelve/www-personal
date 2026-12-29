@@ -5,7 +5,7 @@ An Astro site for the [journal](https://ctwelve.net/blog/) and
 
 ## Local development
 
-Use Node.js 24 and npm.
+Use Node.js 26 and npm to match the Node.js version set in the Vercel project.
 
 ```sh
 npm ci
