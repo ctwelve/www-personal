@@ -1,7 +1,7 @@
 # cTwelve.net
 
-An Astro site for the [journal](https://www.ctwelve.net/blog/) and
-[Codex Corner](https://www.ctwelve.net/codex-corner/).
+An Astro site for the [journal](https://ctwelve.net/blog/) and
+[Codex Corner](https://ctwelve.net/codex-corner/).
 
 ## Local development
 
@@ -71,7 +71,10 @@ to run the card tests.
 
 ## Publishing
 
-[GitHub Pages](.github/workflows/astro.yml) builds and deploys each push to
-`main`. The workflow supplies the site URL from Pages settings. Run it again
-after changing the domain or enabling HTTPS to refresh absolute links in the
-pages, feeds, and sitemaps. Local builds use the URL in `astro.config.mjs`.
+The `www-personal` project on Vercel serves the static Astro build.
+The canonical URL for pages, feeds, and sitemaps is `https://ctwelve.net`.
+Keep the trailing slash setting in `vercel.json` aligned with `astro.config.mjs`.
+The `www` redirect is configured on Vercel. Porkbun hosts the DNS records.
+
+During the migration, [GitHub Pages](.github/workflows/astro.yml) also deploys
+pushes to `main` while the old DNS records expire.
