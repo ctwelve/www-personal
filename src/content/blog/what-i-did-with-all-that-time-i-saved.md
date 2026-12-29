@@ -9,7 +9,7 @@ category: "Meta"
 
 O hai!
 
-Since I last posted here in September, I’ve managed to start [two](https://foliosuite.dev/blog/) [more blogs](https://mega-dos.github.io/blog/), both of which I’ve updated more often than this one.
+Since I last posted here in September, I’ve managed to start [two](https://foliosuite.dev/blog/) [more blogs](https://mega-dos.dev/blog/), both of which I’ve updated more often than this one.
 
 So, uh, how’ve you been?
 
@@ -29,11 +29,11 @@ What did I do with it?
 
 I’ve started writing an operating system.
 
-It’s called [Mega-DOS](https://mega-dos.github.io/). I’ve gone on at some considerable length about [why I’d want to do such a thing](https://mega-dos.github.io/blog/but-why-tho/), so I’ll spare you most of that here.
+It’s called [Mega-DOS](https://mega-dos.dev/). I’ve gone on at some considerable length about [why I’d want to do such a thing](https://mega-dos.dev/blog/but-why-tho/), so I’ll spare you most of that here.
 
 I’d like to sit down at a DOS prompt on a machine with 128 MiB of RAM, make a change to the operating system, rebuild the whole damned thing right there on that machine and boot it.
 
-At the moment I can boot it in a virtual machine and get [a little asterisk](https://mega-dos.github.io/blog/dos-mode/). That’s the monitor prompt. I can run a program, interrupt it, have a look at what it’s doing and, if I approve, let it go on doing it.
+At the moment I can boot it in a virtual machine and get [a little asterisk](https://mega-dos.dev/blog/dos-mode/). That’s the monitor prompt. I can run a program, interrupt it, have a look at what it’s doing and, if I approve, let it go on doing it.
 
 I’ve wanted to design my own operating system for a very long time. I can’t begin to tell you how much I’m looking forward to finding out which of my really good ideas are spectacularly stupid.
 
