@@ -44,6 +44,31 @@ Start writing here.
   and link them from its index. The theatre and weather controls live in
   [src/components](src/components).
 
+## Link and video cards
+
+Put a URL or a Markdown link in a paragraph of its own in a journal entry.
+For example, both of these get previews.
+
+```markdown
+https://www.youtube.com/watch?v=b86dzTFJbkc&t=90
+
+[The moral roots of liberals and conservatives](https://www.ted.com/talks/jonathan_haidt_on_the_moral_mind)
+```
+
+Astro looks for Open Graph and Twitter card metadata at build time. A supplied
+link label wins over the publisher's title. YouTube, Vimeo and TED talks get
+click-to-load players with direct links. Images are processed locally, and
+third-party player HTML is never copied into the page.
+
+Links within a sentence, quotations and the syndication feeds keep their
+original formatting. If a publisher has no usable metadata or times out,
+the ordinary link still works. Keep a URL in a sentence to skip the lookup.
+
+The Medium imports have saved previews in [link-cards.json](src/data/link-cards.json)
+and [public/link-cards](public/link-cards). New links need no configuration.
+Use `CARDS_OFFLINE=1 npm run build` to skip network lookups and `npm test`
+to run the card tests.
+
 ## Publishing
 
 [GitHub Pages](.github/workflows/astro.yml) builds and deploys each push to

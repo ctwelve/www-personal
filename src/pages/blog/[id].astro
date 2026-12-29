@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets'
 import { render } from 'astro:content'
 import Page from '../../layouts/Page.astro'
+import LinkedProse from '../../components/LinkedProse.astro'
 import {
   author,
   datePath,
@@ -87,7 +88,7 @@ const showUpdate =
     )}
     <div class="container article-body">
       <div class="prose e-content">
-        <Content />
+        <LinkedProse><Content /></LinkedProse>
       </div>
       {data.tags.length > 0 && (
         <nav aria-label="Entry tags" class="article-tags">

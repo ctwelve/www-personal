@@ -1,0 +1,115 @@
+---
+interface Props {
+  href: string
+  title: string
+  site: string
+  player: string
+  poster?: string
+  description?: string
+}
+const { href, title, site, player, poster, description } = Astro.props
+---
+
+<figure class="watch">
+  <div class="screen">
+    {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+    <button
+      type="button"
+      hidden
+      data-player={player}
+      data-title={title}
+      aria-label={'Play ' + title + ' on ' + site}
+    >
+      <svg aria-hidden="true" viewBox="0 0 60 60" width="64" height="64">
+        <circle cx="30" cy="30" r="29" fill="currentColor" />
+        <path d="M24 18L43 30 24 42Z" fill="#091a2b" />
+      </svg>
+    </button>
+  </div>
+  <figcaption>
+    <span>
+      {site}
+      {description && description !== site && ' · ' + description}
+    </span>
+    <a href={href}>
+      {title} <span aria-hidden="true">↗</span>
+    </a>
+  </figcaption>
+</figure>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.watch button[data-player]')) {
+    button.hidden = false
+    button.addEventListener(
+      'click',
+      () => {
+        const frame = document.createElement('iframe')
+        frame.title = button.dataset.title!
+        frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'
+        frame.referrerPolicy = 'strict-origin-when-cross-origin'
+        frame.src = button.dataset.player!
+        button.parentElement!.replaceChildren(frame)
+        frame.focus({ preventScroll: true })
+      },
+      { once: true },
+    )
+  }
+</script>
+
+<style>
+  .watch {
+    margin-block: 1.65em;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #0c1c32;
+    overflow: hidden;
+    border-radius: 0.7rem;
+  }
+  .screen:has(> button[hidden]:only-child) {
+    display: none;
+  }
+  .screen img,
+  .screen button,
+  .screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+  .screen button {
+    display: grid;
+    place-items: center;
+    color: white;
+    background: rgb(5 14 31 / 20%);
+  }
+  .screen button:hover,
+  .screen button:focus-visible {
+    color: #81ecf2;
+    background: rgb(5 14 31 / 40%);
+    outline-color: white;
+    outline-offset: -5px;
+  }
+  .screen svg {
+    filter: drop-shadow(0 2px 10px rgb(0 0 0 / 40%));
+  }
+  figcaption {
+    margin-top: 0.8rem;
+    line-height: 1.35;
+  }
+  figcaption > span {
+    display: block;
+    font:
+      500 0.85rem/1.4 var(--font-geist-sans),
+      sans-serif;
+    color: var(--muted-foreground);
+  }
+  figcaption a {
+    display: inline-block;
+    margin-top: 0.2em;
+    font-weight: 520;
+  }
+</style>

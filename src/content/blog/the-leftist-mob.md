@@ -11,7 +11,7 @@ Note: this was originally [published on Facebook](https://www.facebook.com/notes
 
 Here’s some news that those on the right are entirely, wearingly familiar with. Happens all the time to our side. Are you left-leaning or apathetic types aware?
 
-[GOP Candidate Recovering From Assault Blames Maxine Waters, Hillary Clinton, and Eric Holder](https://pjmedia.com/trending/gop-candidate-recovering-from-assault-blames-maxine-waters-hillary-clinton-and-eric-holder/)
+[GOP Candidate Recovering From Assault Blames Maxine Waters, Hillary Clinton, and Eric Holder](https://pjmedia.com/tyler-o-neil/2018/10/18/gop-candidate-recovering-from-assault-blames-maxine-waters-hillary-clinton-and-eric-holder-n61629)
 
 Sigh. But false equivocation about “both sides” amirite?
 

@@ -1,0 +1,97 @@
+---
+import { articleParts } from '../lib/link-cards.mjs'
+import VideoCard from './VideoCard.astro'
+
+const parts = await articleParts(await Astro.slots.render('default'))
+---
+
+{parts.map((part) =>
+  typeof part === 'string' ? (
+    <Fragment set:html={part} />
+  ) : part.player ? (
+    <VideoCard {...part} />
+  ) : (
+    <a class="bookmark" href={part.href}>
+      <span class="copy">
+        <span class="source">
+          {part.site} <span aria-hidden="true">↗</span>
+        </span>
+        <span class="headline">{part.title}</span>
+        {part.description && <span class="excerpt">{part.description}</span>}
+      </span>
+      {part.poster && <img src={part.poster} alt="" loading="lazy" decoding="async" />}
+    </a>
+  ),
+)}
+
+<style>
+  a.bookmark {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    margin-block: 1.5em;
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    background: var(--card);
+    color: var(--card-foreground);
+    text-decoration: none;
+  }
+  .bookmark:hover {
+    border-color: var(--primary);
+  }
+  .copy {
+    align-self: center;
+    flex: 1;
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.4rem);
+  }
+  .source,
+  .excerpt {
+    font-family: var(--font-geist-sans), sans-serif;
+  }
+  .source {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .headline {
+    display: block;
+    margin-top: 0.4em;
+    font-size: clamp(1.18rem, 1rem + 0.6vw, 1.48rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .bookmark:hover .headline {
+    color: var(--primary);
+  }
+  .excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 0.6em;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .bookmark img {
+    width: 32%;
+    min-height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 32rem) {
+    .bookmark {
+      flex-direction: column-reverse;
+    }
+    .bookmark img {
+      aspect-ratio: 2 / 1;
+      width: 100%;
+    }
+  }
+</style>
