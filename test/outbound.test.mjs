@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 import { postgresInbox } from '@ctwelve/astro-webmention/postgres'
 import { publishUpdates } from '@ctwelve/astro-webmention/publisher'
+import { discover } from '../packages/astro-webmention/outbox.mjs'
+import { readResponse } from '../packages/astro-webmention/transport.mjs'
 import { publisher, trustedWorkflow } from '../src/lib/publish-hook.mjs'
 
 const site = 'https://journal.example'
@@ -13,6 +16,52 @@ const third = '3'.repeat(64)
 const a = 'https://a.example/post'
 const b = 'https://b.example/post'
 const c = 'https://c.example/post'
+
+const limit = 1024 * 1024
+const tag = Buffer.from('<link rel="webmention" href="/inbox">')
+function response(chunks, headers = {}, complete = false) {
+  return Object.assign(Readable.from(chunks), {
+    statusCode: 200,
+    headers: { 'content-type': 'text/html', ...headers },
+    complete,
+  })
+}
+
+test('a Webmention Link header ends discovery before reading the body', async () => {
+  const stream = response([tag], {
+    link: '</style>; rel=preload, </header>; rel="alternate webmention"',
+    'content-encoding': 'gzip',
+  })
+  const page = await readResponse(stream, { discovery: true })
+  assert.equal(discover(page, a).href, 'https://a.example/header')
+  assert.equal(stream.readableDidRead, false)
+  assert.ok(stream.destroyed)
+})
+
+test('discovery sees an endpoint ending at the byte limit and skips anything later', async () => {
+  const padding = Buffer.alloc(limit - tag.length, ' ')
+  const stream = response([padding, Buffer.concat([tag, tag])], { link: '</>; rel=canonical' })
+  const page = await readResponse(stream, { discovery: true })
+  assert.equal(Buffer.byteLength(page.html), limit)
+  assert.equal(discover(page, a).href, 'https://a.example/inbox')
+  assert.ok(stream.destroyed)
+
+  const late = response([Buffer.alloc(limit, ' '), tag])
+  const prefix = await readResponse(late, { discovery: true })
+  assert.equal(Buffer.byteLength(prefix.html), limit)
+  assert.equal(discover(prefix, a), undefined)
+  assert.ok(late.destroyed)
+})
+
+test('short interrupted responses still fail and source pages must always be complete', async () => {
+  await assert.rejects(readResponse(response([tag]), { discovery: true }), /Incomplete/)
+  await assert.rejects(readResponse(response([Buffer.alloc(limit)])), /Incomplete/)
+  await assert.rejects(
+    readResponse(response([Buffer.alloc(limit), tag], { link: '</header>; rel=webmention' }, true)),
+    /Document too large/,
+  )
+  assert.equal((await readResponse(response([tag], {}, true))).html, tag.toString())
+})
 
 test('only new or changed production essays notify publishers', async (t) => {
   const db = new PGlite()

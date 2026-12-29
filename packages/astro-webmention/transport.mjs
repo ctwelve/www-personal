@@ -19,7 +19,17 @@ function publicLookup(host, options, done) {
   })
 }
 
-export async function download(url, signal, { discovery = false } = {}) {
+export function webmentionLink(link = '') {
+  // Commas in a URI or in quoted parameter values do not separate link-values.
+  for (const value of link.split(/,\s*(?=<)/)) {
+    const [, href, params] = value.match(/^\s*<([^>]+)>(.*)$/) || []
+    if (!href) continue
+    const rel = params.match(/;\s*rel\s*=\s*(?:"([^"]+)"|([^;\s,]+))/i)
+    if (rel && (rel[1] || rel[2]).split(/\s+/).includes('webmention')) return href
+  }
+}
+
+export async function download(url, signal, options) {
   const response = await new Promise((resolve, reject) => {
     get(
       url,
@@ -32,25 +42,36 @@ export async function download(url, signal, { discovery = false } = {}) {
       resolve,
     ).on('error', reject)
   })
+  return readResponse(response, options)
+}
+
+export async function readResponse(response, { discovery = false } = {}) {
   const { statusCode: status, headers } = response
   try {
     if (status !== 200) return { status, location: headers.location }
-    if (headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'text/html') {
-      // Non-HTML resources may advertise Webmentions in their Link header.
-      if (discovery) return { status, html: '', link: headers.link }
-      throw Error('Unsupported document type')
-    }
+    const isHTML = headers['content-type']?.split(';')[0].trim().toLowerCase() === 'text/html'
+    // A Link header takes precedence over HTML, even for a non-HTML target.
+    if (discovery && (!isHTML || webmentionLink(headers.link)))
+      return { status, html: '', link: headers.link }
+    if (!isHTML) throw Error('Unsupported document type')
     if (headers['content-encoding'] && headers['content-encoding'] !== 'identity')
       throw Error('Unexpected content encoding')
     const chunks = []
     let size = 0
+    const page = () => ({ status, html: Buffer.concat(chunks).toString('utf8'), link: headers.link })
     for await (const chunk of response) {
+      // Only endpoint discovery can use a prefix. Verification and publication
+      // need the complete document before treating a missing link as a removal.
+      if (discovery && size + chunk.length >= maxBytes) {
+        chunks.push(chunk.subarray(0, maxBytes - size))
+        return page()
+      }
       size += chunk.length
       if (size > maxBytes) throw Error('Document too large')
       chunks.push(chunk)
     }
     if (!response.complete) throw Error('Incomplete document')
-    return { status, html: Buffer.concat(chunks).toString('utf8'), link: headers.link }
+    return page()
   } finally {
     response.destroy()
   }

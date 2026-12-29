@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { parse, serialize } from 'parse5'
-import { download, notify } from './transport.mjs'
+import { download, notify, webmentionLink } from './transport.mjs'
 import { sourceURL } from './urls.mjs'
 
 function* elements(root) {
@@ -15,14 +15,9 @@ function* elements(root) {
 const attr = (node, name) => node.attrs.find((a) => a.name === name)?.value || ''
 const includes = (node, name, term) => attr(node, name).toLowerCase().split(/\s+/).includes(term)
 
-export function discover({ link = '', html }, url) {
-  // Commas in a URI or in quoted parameter values do not separate link-values.
-  for (const value of link.split(/,\s*(?=<)/)) {
-    const [, href, params] = value.match(/^\s*<([^>]+)>(.*)$/) || []
-    if (!href) continue
-    const rel = params.match(/;\s*rel\s*=\s*(?:"([^"]+)"|([^;\s,]+))/i)
-    if (rel && (rel[1] || rel[2]).split(/\s+/).includes('webmention')) return sourceURL(href, url)
-  }
+export function discover({ link, html }, url) {
+  const advertised = webmentionLink(link)
+  if (advertised) return sourceURL(advertised, url)
   let base
   for (const node of elements(parse(html))) {
     const href = attr(node, 'href')

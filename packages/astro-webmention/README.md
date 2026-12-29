@@ -125,8 +125,10 @@ Temporary failures preserve the last approval. Recheck a specific entry with
 
 After deployment, use `outbox URL` with the canonical URL of a live essay to
 review changes. It reads the published essay and delivery history. The manual command
-`send URL` contacts the linked sites. It discovers endpoints from Link headers,
-HTML link tags or anchors, then records successful notifications. Edits and
+`send URL` contacts the linked sites. It checks the HTTP `Link` header first,
+then looks for a Webmention link or anchor in the first 1 MiB of HTML.
+If neither advertises an endpoint, the sender skips the target without
+counting it as a failure. It records successful notifications. Edits and
 removed links are considered on the next run. A deleted article must return
 `410` to signal deletion. Missing endpoints and failed deliveries are not
 marked successful. Running an Astro build never sends Webmentions.
