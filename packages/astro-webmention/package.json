@@ -1,0 +1,21 @@
+{
+  "name": "@ctwelve/astro-webmention",
+  "version": "0.1.0",
+  "description": "Static Astro responses with a private, moderated Webmention inbox",
+  "type": "module",
+  "exports": {
+    ".": "./integration.mjs",
+    "./Discovery.astro": "./Discovery.astro",
+    "./Webmentions.astro": "./Webmentions.astro",
+    "./receiver": "./receiver.mjs",
+    "./postgres": "./postgres.mjs"
+  },
+  "bin": { "astro-webmention": "./cli.mjs" },
+  "files": ["*.mjs", "*.d.ts", "*.d.mts", "*.astro", "schema.sql"],
+  "peerDependencies": { "astro": "^7.0.0" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "ipaddr.js": "^2.5.0",
+    "parse5": "^8.1.1"
+  }
+}

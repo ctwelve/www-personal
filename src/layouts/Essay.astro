@@ -1,4 +1,6 @@
 ---
+import '../styles/webmentions.css'
+import Webmentions from '@ctwelve/astro-webmention/Webmentions.astro'
 import Corner from './Corner.astro'
 interface Props {
   frontmatter: {
@@ -39,10 +41,11 @@ const { titleID, date, title, description, edition, label, deck, credit, closing
           {credit}
         </p>
       </header>
-      <div class="corner-essay-prose">
+      <div class="corner-essay-prose e-content">
         <slot />
       </div>
     </article>
+    <Webmentions />
   </main>
   <footer class="corner-footer">
     <a href="/codex-corner/">More from the Corner →</a>

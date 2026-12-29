@@ -1,0 +1,73 @@
+---
+import { approved, settings } from 'virtual:astro-webmention'
+interface Props {
+  heading?: string
+  form?: boolean
+}
+const { heading = 'Elsewhere', form = true } = Astro.props
+const target = new URL(Astro.url.pathname, settings.site).href
+const mentions = approved.filter((row) => row.target === target)
+const showForm = form && settings.endpoint
+---
+
+{(mentions.length > 0 || showForm) && (
+  <section class="webmentions" aria-label={heading}>
+    {mentions.length > 0 && (
+      <>
+        <h2>{heading}</h2>
+        <ul>
+          {mentions.map(({ source, title, author, date, excerpt }) => (
+            <li>
+              <a href={source} rel="ugc nofollow noopener noreferrer">
+                <bdi>{title}</bdi>
+              </a>
+              <p class="mention-byline">
+                {author && (
+                  <>
+                    <bdi>{author}</bdi> ·{' '}
+                  </>
+                )}
+                <bdi>{new URL(source).hostname}</bdi>
+                {date && (
+                  <>
+                    {' '}
+                    · <time datetime={date}>{date}</time>
+                  </>
+                )}
+              </p>
+              {excerpt && (
+                <p class="mention-excerpt">
+                  <bdi>{excerpt}</bdi>
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    {showForm && (
+      <details>
+        <summary>Written a response?</summary>
+        <p>
+          Link to this essay from your own site, then send the address of your post. Responses are
+          reviewed before they appear here.
+        </p>
+        <form action={settings.endpoint} method="post">
+          <input type="hidden" name="target" value={target} />
+          <label>
+            Your post’s URL
+            <input
+              type="url"
+              name="source"
+              required
+              maxlength="2048"
+              pattern="https://.+"
+              placeholder="https://…"
+            />
+          </label>
+          <button type="submit">Send Webmention</button>
+        </form>
+      </details>
+    )}
+  </section>
+)}

@@ -1,0 +1,92 @@
+.webmentions {
+  max-width: var(--measure, 720px);
+  margin: 3rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border, #c9c8ba);
+  overflow-wrap: anywhere;
+  --mention-ink: var(--primary, #425b32);
+  --mention-muted: var(--muted-foreground, #555e4c);
+}
+.webmentions h2 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
+  font-weight: 550;
+}
+.webmentions ul {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+}
+.webmentions li + li {
+  margin-top: 1.75rem;
+}
+.webmentions li > a {
+  color: var(--mention-ink);
+  font-size: 1.2rem;
+  text-underline-offset: 0.18em;
+  text-decoration: underline;
+}
+.webmentions .mention-excerpt {
+  margin: 0.65rem 0 0;
+  line-height: 1.5;
+}
+.webmentions .mention-byline,
+.webmentions details {
+  font:
+    0.925rem/1.55 var(--font-geist-sans),
+    sans-serif;
+  color: var(--mention-muted);
+}
+.webmentions .mention-byline {
+  margin: 0.15rem 0 0;
+}
+.webmentions summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--mention-ink);
+  font-weight: 550;
+  padding-block: 0.6rem;
+}
+.webmentions details p {
+  margin: 0.4rem 0 1rem;
+  max-width: 60ch;
+}
+.webmentions form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+.webmentions label {
+  flex: 1 1 17rem;
+  min-width: 0;
+}
+.webmentions input,
+.webmentions button {
+  box-sizing: border-box;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.85rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--mention-muted);
+  border-radius: 0.45rem;
+}
+.webmentions input[type='url'] {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  background: var(--card, #fffef8);
+  color: var(--foreground, #293f34);
+}
+.webmentions button {
+  cursor: pointer;
+  background: var(--mention-ink);
+  border-color: var(--mention-ink);
+  color: var(--primary-foreground, #fffef8);
+}
+.webmentions button:hover,
+.webmentions summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

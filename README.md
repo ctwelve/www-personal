@@ -69,6 +69,34 @@ and [public/link-cards](public/link-cards). New links need no configuration.
 Use `CARDS_OFFLINE=1 npm run build` to skip network lookups and `npm test`
 to run the card tests.
 
+## Webmentions
+
+The journal and Codex Corner use the local
+[Astro Webmention integration](packages/astro-webmention/README.md).
+The private inbox is optional. The public site builds offline from
+[src/data/webmentions.json](src/data/webmentions.json), which contains only
+responses selected for publication. The form and discovery link stay hidden
+until the receiver is enabled.
+
+1. Connect a dedicated [Neon database](https://vercel.com/marketplace/neon)
+   to production. Give the function a private `DATABASE_URL` and make it
+   available locally through the shell or an ignored `.env.local`.
+   Keep production data and credentials out of preview environments.
+2. Run `npm run mentions -- init` once. Set `WEBMENTIONS_ENABLED=1` in
+   production and deploy. The Node route at `/api/webmention/` uses the
+   generated `/webmention-targets.json` to accept only opted-in essays.
+3. Use `npm run mentions -- verify` to recover delayed work, then
+   `npm run mentions -- inbox` and `npm run mentions -- inspect 42` to review.
+   Run `npm run mentions -- approve 42.1` with the reference from inspection.
+4. Run `npm run mentions -- export`, review the public JSON diff, and publish
+   it with the site. Never commit private inbox data or credentials.
+
+`npm run mentions -- help` lists moderation and optional outbound commands.
+No notifications are sent during a build. `npm run test:webmention-build`
+builds the enabled Vercel bundle locally with test credentials, checks the
+target list, and exercises the route with simulated Neon HTTP responses.
+Run the normal static build afterward to restore `dist/`.
+
 ## Publishing
 
 Vercel automatically builds and publishes pushes to `main` in the

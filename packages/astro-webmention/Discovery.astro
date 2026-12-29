@@ -1,0 +1,5 @@
+---
+import { settings } from 'virtual:astro-webmention'
+---
+
+{settings.endpoint && <link rel="webmention" href={settings.endpoint} />}

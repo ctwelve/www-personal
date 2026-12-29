@@ -1,4 +1,6 @@
 ---
+import '../../styles/webmentions.css'
+import Webmentions from '@ctwelve/astro-webmention/Webmentions.astro'
 import { Image } from 'astro:assets'
 import { render } from 'astro:content'
 import Page from '../../layouts/Page.astro'
@@ -100,6 +102,7 @@ const showUpdate =
           ))}
         </nav>
       )}
+      <Webmentions />
       <div class="article-end">
         <a href="/blog/" class="text-link">
           Back to the journal
