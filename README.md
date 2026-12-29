@@ -71,10 +71,10 @@ to run the card tests.
 
 ## Publishing
 
-The `www-personal` project on Vercel serves the static Astro build.
+Vercel automatically builds and publishes pushes to `main` in the
+[`www-personal` project](https://vercel.com/c-twelve-net/www-personal).
+Run `npm test` and `npm run build` locally to check changes before pushing.
+
 The canonical URL for pages, feeds, and sitemaps is `https://ctwelve.net`.
 Keep the trailing slash setting in `vercel.json` aligned with `astro.config.mjs`.
 The `www` redirect is configured on Vercel. Porkbun hosts the DNS records.
-
-During the migration, [GitHub Pages](.github/workflows/astro.yml) also deploys
-pushes to `main` while the old DNS records expire.
