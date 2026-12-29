@@ -1,0 +1,43 @@
+name: Outbound Webmentions
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.promoted]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+concurrency:
+  group: webmentions-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.client_payload.environment == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Notify links in newly published or revised essays
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const url = 'https://ctwelve.net/api/webmention/send/'
+            const commit = context.payload.client_payload?.git?.sha || context.sha
+            const token = await core.getIDToken(url)
+            const response = await fetch(url, {
+              method: 'POST',
+              redirect: 'error',
+              headers: { authorization: 'Bearer ' + token, 'x-publication-commit': commit },
+              signal: AbortSignal.timeout(310_000),
+            })
+            if (response.status === 409) {
+              core.info('The selected commit is no longer live. Skipping.')
+              return
+            }
+            if (!response.ok) throw Error('Publisher returned HTTP ' + response.status)
+            const stats = await response.json()
+            core.info(JSON.stringify(stats))
+            if (stats.failed) core.setFailed('Some deliveries failed. Re-run to retry them.')

@@ -41,6 +41,16 @@ for (const file of files.filter((name) => name.endsWith('.html'))) {
 assert.ok(expected.some((url) => url.includes('/blog/')))
 assert.ok(expected.some((url) => url.includes('/codex-corner/')))
 assert.deepEqual(targets, expected.sort())
+const entries = json(root + 'webmention-publications.json')
+assert.deepEqual(
+  entries.map((item) => item.source),
+  targets,
+)
+for (const { source, version } of entries) {
+  assert.match(version, /^[a-f0-9]{64}$/)
+  const page = read(root + new URL(source).pathname.slice(1) + 'index.html')
+  assert.ok(page.includes('data-webmention-revision="' + version + '"'))
+}
 for (const file of files.filter((name) => /\.(html|xml|json|js|mjs|css)$/.test(name))) {
   assert.doesNotMatch(read(root + file), /private-test-value|webmention_inbox|DATABASE_URL/, file)
 }
@@ -51,6 +61,7 @@ assert.ok(route)
 const fn = output + 'functions/' + route.dest + '.func/'
 const config = json(fn + '.vc-config.json')
 process.env.DATABASE_URL = env.DATABASE_URL
+process.env.VERCEL_ENV = 'production'
 let dbCalls = 0
 globalThis.fetch = async (url, options) => {
   if (url === site + '/' + index) return Response.json(targets)
@@ -81,6 +92,8 @@ const submit = (target) =>
   )
 assert.equal((await submit(site + '/blog/')).status, 400)
 assert.equal((await submit(targets[0])).status, 202)
+const unauthenticated = await app.fetch(new Request(endpoint + 'send/', { method: 'POST' }))
+assert.equal(unauthenticated.status, 401)
 assert.equal(dbCalls, 1)
 console.log(
   'Checked %d public targets and the %s receiver with simulated Neon HTTP.',

@@ -19,7 +19,7 @@ function publicLookup(host, options, done) {
   })
 }
 
-export async function download(url, signal) {
+export async function download(url, signal, { discovery = false } = {}) {
   const response = await new Promise((resolve, reject) => {
     get(
       url,
@@ -35,8 +35,11 @@ export async function download(url, signal) {
   const { statusCode: status, headers } = response
   try {
     if (status !== 200) return { status, location: headers.location }
-    if (headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'text/html')
+    if (headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'text/html') {
+      // Non-HTML resources may advertise Webmentions in their Link header.
+      if (discovery) return { status, html: '', link: headers.link }
       throw Error('Unsupported document type')
+    }
     if (headers['content-encoding'] && headers['content-encoding'] !== 'identity')
       throw Error('Unexpected content encoding')
     const chunks = []

@@ -3,6 +3,7 @@ declare module 'virtual:astro-webmention' {
     site: string
     endpoint: string | null
     manifestURL: string
+    publicationsURL?: string
   }
   export const approved: {
     source: string

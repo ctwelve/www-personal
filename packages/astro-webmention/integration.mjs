@@ -2,14 +2,15 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { parse } from 'parse5'
+import { documentVersion } from './outbox.mjs'
 import { pageURL, publicRecord } from './urls.mjs'
 
 const virtual = 'virtual:astro-webmention'
 
 // Only rendered HTML documents that explicitly advertised this receiver are targets.
 // Derive the public index from the finished build, never the source tree.
-export async function writeTargets(dir, { site, endpoint, manifest }) {
-  const targets = new Set()
+export async function writeTargets(dir, { site, endpoint, manifest, publications }) {
+  const targets = new Map()
   const root = fileURLToPath(dir)
   for (const file of await readdir(root, { recursive: true })) {
     if (!file.endsWith('.html')) continue
@@ -25,18 +26,25 @@ export async function writeTargets(dir, { site, endpoint, manifest }) {
     if (!links.some((l) => l.rel === 'webmention' && l.href === endpoint)) continue
     const target = pageURL(links.find((l) => l.rel === 'canonical')?.href, site)
     if (!target) throw Error('Webmention needs a canonical site URL in ' + file)
-    targets.add(target)
+    if (targets.has(target)) throw Error('Duplicate Webmention canonical URL ' + target)
+    targets.set(target, publications ? documentVersion(doc) : null)
   }
-  await writeFile(new URL(manifest, dir), JSON.stringify([...targets].sort()) + '\n')
+  const sources = [...targets.keys()].sort()
+  await writeFile(new URL(manifest, dir), JSON.stringify(sources) + '\n')
+  if (publications) {
+    const entries = sources.map((source) => ({ source, version: targets.get(source) }))
+    await writeFile(new URL(publications, dir), JSON.stringify(entries) + '\n')
+  }
 }
 
 /**
- * @param {{snapshot?:string, receiver?:string | URL, path?:string}} [options]
+ * @param {{snapshot?:string, receiver?:string | URL, sender?:string | URL, path?:string}} [options]
  * @returns {import('astro').AstroIntegration}
  */
 export default function webmentions({
   snapshot = './webmentions.json',
   receiver,
+  sender,
   path = '/api/webmention',
 } = {}) {
   let settings
@@ -50,7 +58,16 @@ export default function webmentions({
         const base = new URL(config.base.replace(/\/?$/, '/'), site)
         const route = path.slice(1) + (config.trailingSlash === 'always' ? '/' : '')
         const endpoint = receiver ? new URL(route, base).href : null
-        settings = { site, endpoint, manifest: 'webmention-targets.json' }
+        const publications = sender ? 'webmention-publications.json' : undefined
+        settings = { site, endpoint, manifest: 'webmention-targets.json', publications }
+        if (sender) {
+          if (!receiver) throw Error('The post-publication sender needs Webmention discovery')
+          injectRoute({
+            pattern: path + '/send',
+            entrypoint: new URL(sender, config.root),
+            prerender: false,
+          })
+        }
         if (receiver) {
           injectRoute({
             pattern: path,
@@ -60,7 +77,12 @@ export default function webmentions({
         }
         const file = new URL(snapshot, config.root)
         addWatchFile(file)
-        const options = { site, endpoint, manifestURL: new URL(settings.manifest, base).href }
+        const options = {
+          site,
+          endpoint,
+          manifestURL: new URL(settings.manifest, base).href,
+          publicationsURL: publications && new URL(publications, base).href,
+        }
         updateConfig({
           vite: {
             plugins: [

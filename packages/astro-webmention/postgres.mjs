@@ -153,6 +153,47 @@ export function postgresInbox(site, query) {
       if (!rows.length) throw Error('Item is missing, already queued or rejected')
     },
 
+    // The publication cursor is distinct from successful deliveries. The first
+    // deployment can adopt existing posts without pretending they were sent.
+    async baseline(entries) {
+      await run(
+        `INSERT INTO webmention_publications(site, source, version)
+        SELECT $1, p.source, p.version
+        FROM jsonb_to_recordset($2::jsonb) AS p(source text, version text)
+        ON CONFLICT (site, source) DO NOTHING`,
+        JSON.stringify(entries),
+      )
+    },
+
+    publications() {
+      return run('SELECT source, version FROM webmention_publications WHERE site = $1')
+    },
+
+    async claimPublication(source, version) {
+      const [row] = await run(
+        `
+        INSERT INTO webmention_publications AS p(site, source, lease_until, generation)
+        VALUES ($1, $2, now() + interval '6 minutes', 1)
+        ON CONFLICT (site, source) DO UPDATE
+          SET lease_until = excluded.lease_until, generation = p.generation + 1
+          WHERE p.version IS DISTINCT FROM $3 AND (p.lease_until IS NULL OR p.lease_until < now())
+        RETURNING generation::text`,
+        source,
+        version,
+      )
+      return row?.generation
+    },
+
+    async finishPublication(source, generation, version) {
+      await run(
+        `UPDATE webmention_publications SET version = coalesce($4,version), lease_until = NULL
+        WHERE site = $1 AND source = $2 AND generation = $3 AND lease_until IS NOT NULL`,
+        source,
+        generation,
+        version,
+      )
+    },
+
     deliveries(source) {
       return run(
         'SELECT target, version FROM webmention_outbox WHERE site = $1 AND source = $2',

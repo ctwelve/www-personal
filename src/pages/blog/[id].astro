@@ -1,4 +1,5 @@
 ---
+import { revision } from '../../lib/webmention-revision'
 import '../../styles/webmentions.css'
 import Webmentions from '@ctwelve/astro-webmention/Webmentions.astro'
 import { Image } from 'astro:assets'
@@ -89,7 +90,7 @@ const showUpdate =
       </figure>
     )}
     <div class="container article-body">
-      <div class="prose e-content">
+      <div class="prose e-content" data-webmention-revision={await revision(Astro.url.pathname)}>
         <LinkedProse><Content /></LinkedProse>
       </div>
       {data.tags.length > 0 && (

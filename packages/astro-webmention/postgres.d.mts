@@ -38,6 +38,10 @@ export interface Inbox {
   block(host: string): Promise<void>
   recheck(id: string): Promise<void>
   published(): Promise<Array<Mention & Metadata>>
+  baseline(entries: { source: string; version: string }[]): Promise<void>
+  publications(): Promise<{ source: string; version: string | null }[]>
+  claimPublication(source: string, version: string): Promise<string | undefined>
+  finishPublication(source: string, generation: string, version: string | null): Promise<void>
   deliveries(source: string): Promise<Array<{ target: string; version: string }>>
   delivered(source: string, target: string, version: string | null): Promise<void>
 }

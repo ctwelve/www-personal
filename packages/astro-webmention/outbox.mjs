@@ -13,7 +13,7 @@ function* elements(root) {
   }
 }
 const attr = (node, name) => node.attrs.find((a) => a.name === name)?.value || ''
-const includes = (node, name, term) => attr(node, name).split(/\s+/).includes(term)
+const includes = (node, name, term) => attr(node, name).toLowerCase().split(/\s+/).includes(term)
 
 export function discover({ link = '', html }, url) {
   // Commas in a URI or in quoted parameter values do not separate link-values.
@@ -36,7 +36,8 @@ async function endpointFor(target, site, read) {
   let url = sourceURL(target)
   const signal = AbortSignal.timeout(6000)
   for (let i = 0; i <= 3 && url && url.origin !== site; i++) {
-    const page = await read(url, signal)
+    const page = await read(url, signal, { discovery: true })
+    if ([401, 403, 404, 410].includes(page.status)) return
     if (page.status === 200) {
       const endpoint = discover(page, url)
       if (endpoint && endpoint.origin !== site) return endpoint
@@ -49,6 +50,19 @@ async function endpointFor(target, site, read) {
   throw Error('Invalid redirect')
 }
 
+export function articleVersion(body) {
+  return (
+    attr(body, 'data-webmention-revision') ||
+    createHash('sha256').update(serialize(body)).digest('hex')
+  )
+}
+
+export function documentVersion(doc) {
+  const bodies = [...elements(doc)].filter((n) => includes(n, 'class', 'e-content'))
+  if (bodies.length !== 1) throw Error('Expected one authored e-content region')
+  return articleVersion(bodies[0])
+}
+
 // Read only published author content. Never notify a site just because it
 // appears in the navigation, in the responses list, or on a preview deployment.
 export async function outgoing({
@@ -56,6 +70,7 @@ export async function outgoing({
   source,
   inbox,
   send = false,
+  expectedVersion,
   read = download,
   post = notify,
 }) {
@@ -75,7 +90,7 @@ export async function outgoing({
       URL.parse(attr(canonical, 'href'), url)?.href !== source
     )
       throw Error('Expected a canonical essay with one e-content region')
-    version = createHash('sha256').update(serialize(bodies[0])).digest('hex')
+    version = articleVersion(bodies[0])
     const base = nodes.find((n) => n.tagName === 'base' && attr(n, 'href'))
     for (const node of elements(bodies[0])) {
       if (
@@ -89,6 +104,8 @@ export async function outgoing({
   } else if (page.status !== 410) {
     throw Error('Could not confirm publication or deletion')
   }
+  if (expectedVersion !== undefined && expectedVersion !== version)
+    throw Error('The live page does not match the promoted revision')
   const last = new Map((await inbox.deliveries(source)).map((r) => [r.target, r.version]))
   const results = []
   for (const target of new Set([...targets, ...last.keys()])) {

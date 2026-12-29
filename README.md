@@ -91,7 +91,23 @@ until the receiver is enabled.
 4. Run `npm run mentions -- export`, review the public JSON diff, and publish
    it with the site. Never commit private inbox data or credentials.
 
-`npm run mentions -- help` lists moderation and optional outbound commands.
+After Vercel promotes a Git deployment, the
+[Outbound Webmentions workflow](.github/workflows/webmentions.yml) checks
+the live journal and Corner. Only new or changed Markdown sources notify
+linked sites. Unchanged posts, previews, and failed builds send nothing.
+Changes to approved responses, link previews or site styling do not count as
+edits. The original nine essays were recorded as the starting point.
+
+Keep repository dispatch events enabled in Vercel's Git settings. The workflow
+uses GitHub's short-lived identity token and the production commit ID to call
+`/api/webmention/send/`. It needs no GitHub database secret. If a delivery
+fails, re-run Outbound Webmentions on the live `main` commit. Successful
+deliveries are remembered individually. A failed notification cannot block
+site publication.
+
+`vercel env run -e production -- npm run mentions -- inbox` reads the private
+inbox without saving production credentials. `npm run mentions -- help` lists
+moderation and manual delivery commands.
 No notifications are sent during a build. `npm run test:webmention-build`
 builds the enabled Vercel bundle locally with test credentials, checks the
 target list, and exercises the route with simulated Neon HTTP responses.

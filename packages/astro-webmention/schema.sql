@@ -34,3 +34,12 @@ CREATE TABLE IF NOT EXISTS webmention_outbox (
   version text NOT NULL,
   PRIMARY KEY (site, fingerprint)
 );
+
+CREATE TABLE IF NOT EXISTS webmention_publications (
+  site text NOT NULL,
+  source text NOT NULL,
+  version text,
+  lease_until timestamptz,
+  generation bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY (site, source)
+);

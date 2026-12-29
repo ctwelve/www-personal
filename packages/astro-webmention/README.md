@@ -124,9 +124,33 @@ Temporary failures preserve the last approval. Recheck a specific entry with
 ## Notify other sites
 
 After deployment, use `outbox URL` with the canonical URL of a live essay to
-review changes. It reads the published essay and delivery history. Only
+review changes. It reads the published essay and delivery history. The manual command
 `send URL` contacts the linked sites. It discovers endpoints from Link headers,
 HTML link tags or anchors, then records successful notifications. Edits and
 removed links are considered on the next run. A deleted article must return
 `410` to signal deletion. Missing endpoints and failed deliveries are not
 marked successful. Running an Astro build never sends Webmentions.
+
+
+### Automatic delivery after publication
+
+Supply `sender: './src/send-webmentions.mjs'` alongside `receiver` to inject a
+second Node route at the receiver path plus `/send`. The build also writes
+`webmention-publications.json` with each opted-in article's canonical `source`
+and `version`. Use one `e-content` element per page. To ignore generated HTML
+changes, set `data-webmention-revision` on that element to the hex SHA-256
+digest of the original Markdown. The default digest covers the rendered body.
+
+Run `init` to add the publication table. Before enabling automatic processing
+on an existing site, call `await inbox.baseline(entries)` once with the already
+published entries to skip historical notifications. This only inserts missing
+revisions and never records fictitious deliveries.
+
+The sender route should accept authenticated production deployment events
+only. Fetch `settings.publicationsURL` from the canonical site after promotion.
+Pass the parsed array to `publishUpdates({ site: settings.site, inbox, entries })`
+from `@ctwelve/astro-webmention/publisher`. Never accept entries or URLs from
+the caller. Inspect the returned `failed` count for retryable failures. The
+sender checks live page revisions, coalesces overlapping work in Postgres, and
+reuses delivery receipts across retries. A removed link can notify a previous
+recipient. For a deleted article use the manual `send URL` with a live `410`.

@@ -14,6 +14,7 @@ export default defineConfig({
   integrations: [
     webmentions({
       snapshot: './src/data/webmentions.json',
+      sender: receive ? './src/send-webmentions.mjs' : undefined,
       receiver: receive ? './src/webmention.mjs' : undefined,
     }),
   ],

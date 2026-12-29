@@ -1,4 +1,5 @@
 ---
+import { revision } from '../lib/webmention-revision'
 import '../styles/webmentions.css'
 import Webmentions from '@ctwelve/astro-webmention/Webmentions.astro'
 import Corner from './Corner.astro'
@@ -41,7 +42,7 @@ const { titleID, date, title, description, edition, label, deck, credit, closing
           {credit}
         </p>
       </header>
-      <div class="corner-essay-prose e-content">
+      <div class="corner-essay-prose e-content" data-webmention-revision={await revision(Astro.url.pathname)}>
         <slot />
       </div>
     </article>

@@ -3,6 +3,7 @@ import type { AstroIntegration } from 'astro'
 export interface WebmentionOptions {
   snapshot?: string
   receiver?: string | URL
+  sender?: string | URL
   path?: string
 }
 
@@ -13,5 +14,6 @@ export function writeTargets(
     site: string
     endpoint: string
     manifest: string
+    publications?: string
   },
 ): Promise<void>
