@@ -8,6 +8,7 @@ import {
   entryID,
   type Post,
 } from '../lib/blog'
+import Analytics from '@vercel/analytics/astro'
 interface Props {
   title: string
   description?: string
@@ -114,3 +115,4 @@ const ld = post && {
     set:html={JSON.stringify(ld).replaceAll('<', '\\u003c')}
   />
 )}
+<Analytics />
